@@ -1,0 +1,7 @@
+<ve-flow label="Redis entrega un evento a dos consumidores independientes">
+  <ve-node id="redis" at="1 1.5" key>Redis</ve-node>
+  <ve-node id="sofia" at="2 1">Sofia API</ve-node>
+  <ve-node id="adx" at="2 2">ADX</ve-node>
+  <ve-edge from="redis" to="sofia"/>
+  <ve-edge from="redis" to="adx"/>
+</ve-flow>
