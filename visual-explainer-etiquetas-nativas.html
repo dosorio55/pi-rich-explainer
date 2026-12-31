@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="es" data-register="blueprint">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Explainer · Figuras hechas con etiquetas nativas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 40V24l14-8 14 8v16l-14 8-14-8Z' fill='none' stroke='%23fbbf24' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2338bdf8'/%3E%3C/svg%3E">
+
+
+
+<style data-ve-kit>
+/* visual-explainer kit. The renderer inlines this file at <link rel="stylesheet" data-ve-kit>.
+   Tokens sit in :where(), so a page's own :root rules (topic motif, a named palette) always win.
+   A page picks its register with <html data-register="instrument|blueprint|paper|editorial">; Instrument is the default. */
+
+/* scale, shared by every register */
+:where(:root) {
+  color-scheme: light dark;
+  --t-label: .75rem; --t-small: .875rem; --t-body: 1rem; --t-lead: 1.25rem; --t-h2: 1.625rem; --t-h1: clamp(2.25rem, 5.5vw, 4rem);
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem;
+  --r-1: 4px; --r-2: 10px;
+  --ease: cubic-bezier(.16,1,.3,1); --fast: 150ms; --med: 300ms; --slow: 500ms;
+}
+
+/* Instrument (default): Geist, near-black and amber; dark first */
+:where(:root) {
+  --bg: #0b0d0c; --surface: #121614; --border: #1f2522; --border-bright: #5e6662;
+  --text: #e6ebe8; --text-dim: #919d97; --accent: #f2a93b; --accent-dim: rgba(242,169,59,.14);
+  --ok: #6fcf97; --warn: #e8c547; --risk: #ef6f5c; --info: #6cb6e0;
+  --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  --font-body: 'Geist', 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-display: var(--font-body); --display-weight: 600;
+  --stage: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 13%, transparent) 1px, transparent 1.5px) 0 0 / 20px 20px;
+}
+@media (prefers-color-scheme: light) {
+  :where(:root) {
+    --bg: #f4f5f3; --surface: #ffffff; --border: #dfe3e0; --border-bright: #888e8b;
+    --text: #121614; --text-dim: #545e59; --accent: #955700; --accent-dim: rgba(149,87,0,.12);
+    --ok: #1c7443; --warn: #7a5e00; --risk: #b0341e; --info: #1a6890;
+    --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  }
+}
+
+/* Blueprint: IBM Plex, blue-black, a 24px line grid on the stage, r-1 everywhere; dark first */
+:where(:root[data-register="blueprint"]) {
+  --bg: #0d1520; --surface: #132031; --border: #22324a; --border-bright: #596b87;
+  --text: #e3ecf5; --text-dim: #92a6bb; --accent: #ffb547; --accent-dim: rgba(255,181,71,.14);
+  --ok: #6fd3a0; --warn: #e8d36a; --risk: #ff7b6b; --info: #7cc0f0;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --r-2: 4px;
+  --stage: linear-gradient(color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px) 0 0 / 24px 24px;
+}
+@media (prefers-color-scheme: light) {
+  :where(:root[data-register="blueprint"]) {
+    --bg: #f2f6fa; --surface: #ffffff; --border: #d6e0ea; --border-bright: #818f9e;
+    --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --accent-dim: rgba(163,71,0,.12);
+    --ok: #1c7443; --warn: #776300; --risk: #b0341e; --info: #145f99;
+  }
+}
+
+/* Paper: Newsreader headings over Atkinson Hyperlegible, ink blue; light first */
+:where(:root[data-register="paper"]) {
+  --bg: #f7f7f4; --surface: #ffffff; --border: #e3e3dc; --border-bright: #8e8e8a;
+  --text: #17191c; --text-dim: #575c63; --accent: #2c4cd0; --accent-dim: rgba(44,76,208,.12);
+  --ok: #1d7443; --warn: #836000; --risk: #b3301d; --info: #1b6a94;
+  --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --font-display: 'Newsreader', Georgia, serif; --display-weight: 500;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root[data-register="paper"]) {
+    --bg: #111316; --surface: #181b1f; --border: #262a30; --border-bright: #62676c;
+    --text: #e8e8e3; --text-dim: #9ba1a9; --accent: #93a6ff; --accent-dim: rgba(147,166,255,.14);
+    --ok: #6cc492; --warn: #e3b94d; --risk: #f0806b; --info: #6fb8dc;
+    --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  }
+}
+
+/* Editorial: Instrument Serif display over Instrument Sans; light first */
+:where(:root[data-register="editorial"]) {
+  --bg: #fbfbf9; --surface: #f1f0ec; --border: #e2e0da; --border-bright: #8c8a85;
+  --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --accent-dim: rgba(204,52,24,.12);
+  --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94;
+  --node-top: var(--surface); --lift: rgb(18 22 20 / .12); --halo: 22%;
+  --font-body: 'Instrument Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Instrument Serif', Georgia, serif; --display-weight: 400;
+}
+@media (prefers-color-scheme: dark) {
+  :where(:root[data-register="editorial"]) {
+    --bg: #0f0f0f; --surface: #1a1a19; --border: #2b2a28; --border-bright: #696763;
+    --text: #f2f0eb; --text-dim: #a4a19b; --accent: #ff6e50; --accent-dim: rgba(255,110,80,.14);
+    --ok: #6cc492; --warn: #e3b94d; --risk: #f57fa2; --info: #7cb8e8;
+    --node-top: color-mix(in srgb, var(--text) 7%, var(--surface)); --lift: rgb(0 0 0 / .45); --halo: 32%;
+  }
+}
+
+/* base */
+html { font-size: 17px; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 400 var(--t-body)/1.6 var(--font-body); text-wrap: pretty; font-kerning: normal; font-synthesis: none; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-dim); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { max-width: 64rem; margin: 0 auto; padding: var(--s-8) var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+section, figure, header { min-width: 0; }
+header { display: grid; gap: var(--s-4); }
+header + figure { margin-top: calc(var(--s-6) - var(--s-8)); }
+/* text-box trims to cap height and baseline, so gaps are measured from the letters, not the line box */
+h1, h2, .kpi .val { text-box: trim-both cap alphabetic; }
+h1 { font-size: var(--t-h1); line-height: 1.05; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.035em; text-wrap: balance; max-width: 16ch; margin-bottom: var(--s-2); }
+h1 .num { color: var(--accent); font-variant-numeric: tabular-nums; }
+h2 { font-size: var(--t-h2); line-height: 1.2; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -.015em; text-wrap: balance; }
+/* section opener: hairline, mono label in columns 1–3, h2 in 4–12, on one baseline */
+.sec-head { display: grid; gap: var(--s-3) var(--s-5); align-items: baseline; border-top: 1px solid var(--border); padding-top: var(--s-5); margin-bottom: var(--s-6); }
+@media (min-width: 52rem) { .sec-head { grid-template-columns: 3fr 9fr; } }
+/* the other opener, a bare label above the h2, gets the same gaps, so the h2 never sits on the figure below */
+section > .ve-label:has(+ h2) { margin-bottom: var(--s-3); }
+section > h2 { margin-bottom: var(--s-6); }
+h3 { font-size: var(--t-body); line-height: 1.3; font-weight: 600; }
+.eyebrow { display: flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.eyebrow::before { content: ''; width: 1.25rem; height: 2px; background: currentColor; }
+.ve-label { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); }
+.caps { text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--text); }
+.lead { font-size: var(--t-lead); line-height: 1.5; color: var(--text-dim); max-width: 44ch; }
+.lead b { color: var(--text); font-weight: 600; }
+.meta { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.unit { font-size: .5em; font-weight: 500; color: var(--text-dim); letter-spacing: 0; }
+code { font: .875em var(--font-mono); font-variant-ligatures: none; }
+/* prose by element, at zero specificity so a page's own rules win: the measure on a section's own text (a card or a table sets
+   its own), code blocks, bare lists, and the gaps between a section's blocks (text to text closer than a block, the line after
+   an h3 closest). The opener keeps its own gaps, so h2 gets none. */
+:where(main, section:not(.sources)) > :where(p, ul, ol) { max-width: 65ch; }
+:where(pre) { font: 500 var(--t-small)/1.55 var(--font-mono); font-variant-ligatures: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); overflow-x: auto; }
+:where(pre) code { font: inherit; }
+:where(main :is(ul, ol):not([class])) { padding-left: 1.25rem; display: grid; gap: var(--s-2); }
+:where(section:not(.sources) > * + :not(h2)) { margin-top: var(--s-5); }
+:where(section:not(.sources) > :is(p, ul, ol) + :is(p, ul, ol)) { margin-top: var(--s-3); }
+:where(section:not(.sources) > h3 + *) { margin-top: var(--s-2); }
+
+/* section nav for 4+ sections: a sticky bar before <main>, aligned to its column; the links alone scroll sideways on a phone, and
+   kit.js marks the section in view */
+.ve-toc { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--s-4); padding: 0 max(var(--s-5), (100% - 64rem) / 2 + var(--s-5)); background: var(--bg); border-bottom: 1px solid var(--border); }
+.ve-toc > div { display: flex; flex: 1; gap: var(--s-1); min-width: 0; padding: var(--s-2) 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.ve-toc > div::-webkit-scrollbar { display: none; }
+.ve-toc a { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); text-decoration: none; padding: var(--s-2); border-radius: var(--r-1); white-space: nowrap; }
+.ve-toc a:hover { color: var(--text); }
+.ve-toc a[aria-current] { color: var(--text); background: var(--accent-dim); }
+.ve-toc .pos { font: 500 var(--t-label) var(--font-mono); color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:where(body:has(> .ve-toc) main > *, body:has(> .ve-toc) main [id]) { scroll-margin-top: 4rem; }
+/* a.sub links an h3 subsection: the top bar leaves it out (its section is marked instead); data-layout="side" turns the bar into a
+   left column on a wide screen, where subsections show indented */
+.ve-toc a.sub { display: none; }
+@media screen and (min-width: 72rem) {
+  body:has(> .ve-toc[data-layout="side"]) main { margin-left: max(16rem, (100% - 64rem) / 2); max-width: min(64rem, 100% - 16rem); }
+  .ve-toc[data-layout="side"] { position: fixed; inset: 0 auto 0 0; width: 14rem; flex-direction: column; align-items: stretch; gap: var(--s-3); padding: var(--s-8) var(--s-4); border-bottom: 0; overflow-y: auto; }
+  .ve-toc[data-layout="side"] > div { flex: none; flex-direction: column; gap: 0; padding: 0; overflow: visible; mask-image: none; }
+  .ve-toc[data-layout="side"] a { padding: var(--s-1) var(--s-2); white-space: normal; }
+  .ve-toc[data-layout="side"] a.sub { display: block; padding-left: calc(var(--s-2) + 1.2em); }
+  .ve-toc[data-layout="side"] .pos { order: -1; padding: 0 var(--s-2); }
+}
+
+/* figure: the stage is a faint dot grid, so nodes read as objects placed on it */
+.frame { background: var(--stage), var(--bg); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-5); overflow-x: auto; }
+figcaption { font-size: var(--t-body); color: var(--text-dim); margin-top: var(--s-3); max-width: 65ch; }
+.fig-n { font: 600 var(--t-label) var(--font-mono); color: var(--text); margin-right: var(--s-2); }
+
+/* diagram kit (references/diagrams.md) */
+/* min-width keeps 14-unit labels >= 12px as rendered; narrow screens scroll the frame instead. kit/render.mjs sets --ve-min for a viewBox wider than 816. */
+.ve-svg { width: 100%; min-width: var(--ve-min, 700px); height: auto; display: block; font: 500 17px var(--font-body); }
+.ve-n .sh { fill: url(#ve-node); stroke: var(--border-bright); stroke-width: 1.5; filter: drop-shadow(0 6px 14px var(--lift)); transition: stroke var(--fast) var(--ease), opacity var(--med) var(--ease); }
+.ve-n .lid { fill: var(--node-top); }
+.ve-n.is-key .sh { fill: color-mix(in srgb, var(--accent) 11%, var(--surface)); stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent) var(--halo), transparent)); }
+.ve-n text { fill: var(--text); text-anchor: middle; dominant-baseline: central; font-weight: 600; }
+.ve-n .sub { fill: var(--text-dim); font: 500 14px var(--font-mono); }
+.ve-n .gl { fill: none; stroke: var(--text-dim); stroke-width: 1.5; stroke-linejoin: round; }
+.ve-n .ve-kind { fill: var(--text-dim); font: 600 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.ve-n.is-key .gl { stroke: var(--accent); }
+.ve-e { fill: none; stroke: var(--text-dim); stroke-width: 1.75; marker-end: url(#ve-ah); }
+.ve-e.is-hot { stroke: var(--accent); stroke-width: 2.75; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.ve-e.is-async { stroke-dasharray: 6 5; }
+.ve-el { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.ve-el.l { text-anchor: end; } .ve-el.r { text-anchor: start; }
+/* a dashed boundary around a group, with a mono tag in its corner */
+.ve-bnd { fill: none; stroke: var(--border-bright); stroke-width: 1; stroke-dasharray: 6 5; }
+.ve-bnd-t { fill: var(--text-dim); font: 600 14px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+/* a plain mono label on a drawing (a note, a count); .key and .risk color it */
+.ve-tag { fill: var(--text-dim); font: 500 14px var(--font-mono); }
+.ve-tag.key { fill: var(--accent); } .ve-tag.risk { fill: var(--risk); }
+/* a slot in a queue or worker pool; .is-on fills it (.on is the stepper's) */
+.ve-slot { fill: var(--surface); stroke: var(--border-bright); stroke-width: 1.25; }
+.ve-slot.is-on { fill: var(--accent-dim); stroke: var(--accent); stroke-width: 1.75; }
+/* chart axes and ticks, and their labels */
+.ve-axis { fill: none; stroke: var(--border-bright); stroke-width: 1; }
+.ve-axis-t { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; font-variant-numeric: tabular-nums; }
+/* <ve-flow> on a page: its labels stay at 12 px or more, and a small drawing grows no more than 1.3× (kit/flow.mjs sets both) */
+.ve-svg.ve-flow { min-width: var(--min); max-width: var(--max); }
+/* flags on <ve-flow> parts: new, gone (an arrow also gets ✕) */
+.ve-n.is-new .sh { stroke: var(--ok); stroke-dasharray: 6 4; }
+.ve-n.is-gone .sh { stroke: var(--risk); stroke-dasharray: 3 4; opacity: .7; }
+.ve-n.is-gone text { text-decoration: line-through; }
+.ve-e.is-new { stroke: var(--ok); }
+.ve-e.is-gone { stroke: var(--risk); stroke-dasharray: 3 4; }
+/* a walked machine (references/machines.md): a state that can still reach a broken rule, the shortest way there, and the state
+   that breaks it; later rules win, so the breaking state stays red on the path */
+.ve-n.is-may-break .sh { stroke: var(--warn); } .ve-n.is-may-break:not(.is-key) .sh { fill: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+/* in a stepper the path lights only on its last step, the full picture; elsewhere it is always lit. :where() keeps the
+   condition from adding specificity, so .is-breaks below still wins and the breaking state stays red */
+.ve-n.is-bug-path:not(:where(.ve-steps:not(.is-full) *)) .sh, .ve-e.is-bug-path:not(:where(.ve-steps:not(.is-full) *)) { stroke: var(--accent); }
+.ve-n.is-breaks .sh, .ve-steps .ve-n.is-breaks.now > .sh { stroke: var(--risk); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.ve-x { fill: var(--risk); font: 600 16px var(--font-mono); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+/* <ve-stack>: one bar split in proportion; labels under their segments */
+.ve-stack rect { fill: color-mix(in srgb, var(--text) 9%, var(--surface)); stroke: var(--border-bright); stroke-width: 1.5; }
+.ve-stack rect.hot { fill: var(--accent-dim); stroke: var(--accent); }
+.ve-stack text { fill: var(--text-dim); font: 500 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+
+/* numbered callouts and edge numbers (references/diagrams.md): .now fills the current one; .q keeps an edge number quiet until its step */
+.ve-co circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.75; }
+.ve-co text { fill: var(--accent); font: 600 14px var(--font-mono); text-anchor: middle; dominant-baseline: central; }
+.ve-co.now circle { fill: var(--accent); } .ve-co.now text { fill: var(--surface); }
+.ve-co.q circle { stroke: var(--border-bright); } .ve-co.q text { fill: var(--text-dim); }
+.ve-co.q.now circle { fill: var(--accent); stroke: var(--accent); } .ve-co.q.now text { fill: var(--surface); }
+
+/* dimension lines (references/diagrams.md) */
+.ve-dim path { fill: none; stroke-width: 1; } .ve-dim .ext { stroke: var(--border-bright); } .ve-dim .ln { stroke: var(--text-dim); }
+.ve-dim text { fill: var(--text); font: 500 14px var(--font-mono); text-anchor: middle; }
+.ve-dim.is-key .ln { stroke: var(--accent); } .ve-dim.is-key text { fill: var(--accent); }
+
+/* flow dots: they travel under the nodes, so a dot enters a box and leaves from the far side */
+[data-flow] { fill: none; stroke: none; }
+.ve-dots circle { fill: var(--text); }
+.ve-dots .hit { fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
+.ve-steps:not(.is-full) .ve-dots { display: none; }
+
+/* linked highlighting: same data-ref lights up together */
+/* Dim shapes, never text below 4.5:1: unlit labels drop to --text-dim instead of fading. */
+.ve-ref { text-decoration: underline dotted var(--text-dim) 1px; text-underline-offset: .22em; border-radius: var(--r-1); transition: background var(--fast) var(--ease); }
+.ve-ref.is-lit { background: var(--accent-dim); text-decoration-color: var(--accent); }
+svg [data-ref] { transition: opacity var(--med) var(--ease); }
+svg.has-lit path[data-ref]:not(.is-lit), svg.has-lit g[data-ref]:not(.is-lit) .sh { opacity: .25; }
+svg.has-lit g[data-ref]:not(.is-lit) text, svg.has-lit text[data-ref]:not(.is-lit) { fill: var(--text-dim); }
+.ve-n.is-lit .sh { stroke: var(--accent); }
+.ve-e.is-lit { stroke: var(--accent); }
+.ve-el.is-lit { fill: var(--text); }
+.case.is-lit { border-color: var(--accent); }
+
+/* stepper / scene player */
+/* Future steps: shapes stay as a faint outline; their labels are hidden, not faded to an unreadable gray. */
+.ve-steps [data-s] { transition: opacity var(--slow) var(--ease), stroke-dashoffset var(--slow) var(--ease); }
+.ve-steps [data-s]:not(.on) { opacity: .15; }
+.ve-steps g[data-s]:not(.on) text, .ve-steps text[data-s]:not(.on) { opacity: 0; }
+.ve-steps path[pathLength][data-s] { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ve-steps path[pathLength][data-s].on { stroke-dashoffset: 0; }
+.ve-steps .ve-n.now > .sh { stroke: var(--accent); }
+/* replay: the edges that fired light until the full picture, and each token runs its path once, after --d; edges and nodes still show the step without tokens */
+.ve-steps:not(.is-full) .ve-e.now { stroke: var(--accent); stroke-width: 2.75; }
+.ve-tok { fill: var(--accent); visibility: hidden; }
+.ve-steps:not(.is-still) .ve-tok.now { visibility: visible; animation: ve-run var(--dur, 900ms) ease-in-out var(--d, 0ms) both; }
+@keyframes ve-run { from { offset-distance: 0%; opacity: 0; } 10%, 75% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+/* a part that comes and goes (a queued job, a busy slot): shown only on the steps its data-s lists, arriving after --d */
+.ve-steps .ve-at { transition: opacity var(--med) var(--ease); }
+.ve-steps .ve-at:not(.now) { opacity: 0; }
+.ve-steps .ve-at.now { transition-delay: var(--d, 0ms); }
+/* a changing value: one text per step at one spot; the latest step's shows, swapped without a crossfade */
+/* zero-specificity parent, so a value inside a node, a dimension, or a stack keeps that part's own fill and font */
+:where(.ve-vals) text { fill: var(--text-dim); } :where(.ve-vals) .sub { font: 500 14px var(--font-mono); }
+.ve-steps .ve-vals text { transition: none; }
+.ve-vals text.on:has(~ text.on) { opacity: 0; }
+.ve-player { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-4); }
+.ve-cap { grid-column: 1 / -1; list-style: none; padding: 0; min-height: 3.2em; }
+.ve-cap li::before { content: attr(data-n); font: 600 var(--t-label) var(--font-mono); color: var(--accent); margin-right: var(--s-3); font-variant-numeric: tabular-nums; }
+.ve-player input { accent-color: var(--accent); min-width: 0; }
+button { font: 500 var(--t-small) var(--font-mono); color: var(--text); background: var(--surface); border: 1px solid var(--border-bright); border-radius: var(--r-1); padding: var(--s-2) var(--s-3); cursor: pointer; transition: border-color var(--fast) var(--ease); }
+button:hover, button:focus-visible { border-color: var(--accent); }
+
+/* KPI strip: one frame, cells split by hairlines, each number with its picture. Flex, so a wrapped last row stretches instead of leaving an empty gray cell. */
+.kpis { display: flex; flex-wrap: wrap; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-2); overflow: hidden; }
+.kpi { flex: 1 1 14rem; background: var(--surface); padding: var(--s-5); display: grid; grid-template-rows: auto auto 1fr; gap: var(--s-3); min-width: 0; }
+.kpi .val { font: 600 2.75rem/1 var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.ve-waffle { align-self: end; width: 11rem; height: auto; font: 500 13px var(--font-mono); overflow: visible; }
+.ve-waffle text { fill: var(--text-dim); dominant-baseline: central; }
+.ann { fill: none; stroke: var(--text-dim); stroke-width: 1; }
+.ve-bars { align-self: end; width: 100%; max-width: 16rem; height: auto; font: 500 13px var(--font-mono); overflow: visible; }
+.ve-bars text { fill: var(--text-dim); dominant-baseline: central; }
+.ve-bars rect { fill: var(--border-bright); transform-box: fill-box; transform-origin: left; transition: transform 900ms var(--ease) 150ms; }
+.ve-bars .hot { fill: var(--accent); }
+.ve-bars .hot + text { fill: var(--text); }
+
+/* small multiples: one mini diagram per case; the changed part takes the case's status color */
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: var(--s-4); }
+.case { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-2); padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; transition: border-color var(--fast) var(--ease); }
+.case[data-st=ok] { --st: var(--ok); } .case[data-st=warn] { --st: var(--warn); } .case[data-st=risk] { --st: var(--risk); }
+.ve-mini { width: 100%; height: auto; font: 600 15px var(--font-body); }
+.ve-mini .ve-n .sh { filter: none; }
+/* a .cases column is never under 14.5rem, so a mini is ≥ 211 px and 14 units render ≥ 12.3 px */
+.ve-mini .ve-n .sub { font-size: 14px; }
+.ve-mini .is-st.ve-e { stroke: var(--st); stroke-width: 2.75; }
+.ve-mini .is-st .sh { stroke: var(--st); stroke-width: 2; }
+.ve-mini .is-st .sub { fill: var(--st); }
+.ve-mini .is-off { stroke-dasharray: 5 4; }
+.ve-mini .ve-e.is-off { opacity: .35; }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: var(--s-2); font: 600 var(--t-label) var(--font-mono); padding: 2px var(--s-2); border: 1px solid currentColor; border-radius: var(--r-1); white-space: nowrap; justify-self: start; }
+.chip::before { content: ''; width: .5rem; height: .5rem; background: currentColor; }
+.chip.ok { color: var(--ok); } .chip.ok::before { border-radius: 50%; }
+.chip.warn { color: var(--warn); } .chip.warn::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.chip.risk { color: var(--risk); }
+
+/* a table: a scroll frame, the header in the label style, row rules only; .num cells are right-aligned numbers */
+.ve-table { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-2); }
+.ve-table table { border-collapse: collapse; width: 100%; font-size: var(--t-body); font-variant-numeric: tabular-nums; }
+.ve-table th, .ve-table td { padding: var(--s-3) var(--s-4); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+.ve-table thead th { background: var(--surface); font: 600 var(--t-label)/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.ve-table tbody th { font-weight: 600; }
+.ve-table tbody tr:last-child > * { border-bottom: 0; }
+.ve-table .num { text-align: right; font-family: var(--font-mono); }
+.ve-table td small { display: block; color: var(--text-dim); font-size: var(--t-small); }
+
+details { border-top: 1px solid var(--border); padding-top: var(--s-4); color: var(--text-dim); font-size: var(--t-body); }
+summary { cursor: pointer; font: 500 var(--t-label) var(--font-mono); margin-bottom: var(--s-2); }
+/* sources stay visible: readers check them without hunting for a toggle */
+.sources { border-top: 1px solid var(--border); padding-top: var(--s-4); display: grid; gap: var(--s-2); }
+
+/* entrance: blocks rise in once; bars grow as their block arrives (JS adds .js-motion only when motion is allowed) */
+.js-motion main > * { transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.js-motion main > :not(.in) { opacity: 0; transform: translateY(1rem); }
+.js-motion main > :not(.in) .ve-bars rect { transform: scaleX(0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .ve-tok { display: none; } }
+
+@media print {
+  /* Print uses the register's light foregrounds on white, every step fully drawn, and no effects. */
+  :where(:root) { --bg: #fff; --surface: #fff; --border: #dfe3e0; --border-bright: #888e8b; --text: #121614; --text-dim: #545e59; --accent: #955700; --ok: #1c7443; --warn: #7a5e00; --risk: #b0341e; --info: #1a6890; --node-top: #fff; }
+  :where(:root[data-register="blueprint"]) { --border: #d6e0ea; --border-bright: #818f9e; --text: #0f1a26; --text-dim: #4d6074; --accent: #a34700; --warn: #776300; --info: #145f99; }
+  :where(:root[data-register="paper"]) { --border: #e3e3dc; --border-bright: #8e8e8a; --text: #17191c; --text-dim: #575c63; --accent: #2c4cd0; --ok: #1d7443; --warn: #836000; --risk: #b3301d; --info: #1b6a94; }
+  :where(:root[data-register="editorial"]) { --border: #e2e0da; --border-bright: #8c8a85; --text: #111111; --text-dim: #5a5853; --accent: #cc3418; --ok: #1d7443; --warn: #836000; --risk: #a01d48; --info: #1b6a94; }
+  .ve-player button, .ve-player input, .ve-dots { display: none; }
+  .ve-toc { display: none; }
+  .frame { overflow: visible; background: #fff; } .ve-svg, .ve-svg.ve-flow { min-width: 0; }
+  .frame, .case, .kpi { break-inside: avoid; } h2 { break-after: avoid; }
+  svg * { filter: none !important; }
+  .js-motion main > * { opacity: 1 !important; transform: none !important; }
+  .js-motion .ve-bars rect { transform: none !important; }
+  .ve-steps [data-s]:not(.on), .ve-steps g[data-s]:not(.on) text, .ve-steps text[data-s]:not(.on) { opacity: 1; }
+  .ve-steps .ve-at:not(.now) { opacity: 0; }
+  .ve-steps path[pathLength][data-s] { stroke-dashoffset: 0; }
+  .ve-tok, .ve-vals text:not(:last-child) { display: none; }
+}
+</style>
+<style>
+  :root { --gutter: clamp(16px, 3.8vw, 52px); }
+  body { margin: 0; }
+  .sheet, main.sheet, .bottom { width: auto; max-width: none; margin: 0; padding-inline: var(--gutter); }
+  .intro { padding-block: clamp(28px, 6vw, 78px) 25px; }
+  .intro h1 { font-size: clamp(2.15rem, 5vw, 4.65rem); line-height: 1.02; margin: 10px 0 16px; max-width: 20ch; }
+  .intro .lead { max-width: 70ch; }
+  .eyebrow, .badge, .jump a, .kind, .mini { font: 600 .78rem/1.45 var(--font-mono); }
+  .eyebrow { color: var(--accent); letter-spacing: .13em; text-transform: uppercase; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; }
+  .badge { color: var(--text-dim); padding: 3px 7px; border: 1px solid var(--border-bright); border-radius: var(--r-1); }
+  .badge.yes { color: var(--ok); border-color: var(--ok); }
+  .jump { display: flex; gap: 18px; overflow-x: auto; padding: 11px var(--gutter); border-block: 1px solid var(--border); background: var(--surface); }
+  .jump a { color: var(--text); white-space: nowrap; }
+  main.sheet { padding-block: 8px 55px; }
+  .sheet section { margin: 0; padding-top: clamp(29px, 5vw, 61px); }
+  .section-head h2 { margin: 5px 0; font-size: clamp(1.55rem, 3.1vw, 2.45rem); }
+  .section-head p { margin: 5px 0 16px; color: var(--text-dim); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: clamp(13px, 2vw, 24px); }
+  figure.specimen { margin: 0; padding: 12px 0; min-width: 0; border-top: 1px solid var(--border-bright); }
+  .specimen.wide { grid-column: 1 / -1; }
+  .specimen.wide .drawing { max-width: 56rem; }
+  .specimen h3 { margin: 5px 0 9px; font-size: 1.22rem; }
+  .specimen .kind { color: var(--info); margin: 0; }
+  .drawing { min-width: 0; }
+  .drawing .frame, .drawing.frame { padding: clamp(8px, 1.5vw, 16px); }
+  .chart .ve-stack { min-width: 0; width: 100%; }
+  .specimen figcaption { margin-top: 9px; color: var(--text-dim); }
+  .specimen details { margin-top: 8px; }
+  .specimen summary { cursor: pointer; color: var(--accent); }
+  .specimen pre { overflow-x: auto; }
+  .specimen .art { display: block; width: 100%; min-width: 290px; height: auto; }
+  .art text { fill: var(--text); font: 600 15px var(--font-body); }
+  .art .small { fill: var(--text-dim); font: 12px var(--font-mono); }
+  .art .box { fill: var(--surface); stroke: var(--border-bright); stroke-width: 1.3; }
+  .art .hot { stroke: var(--accent); }
+  .art .line { fill: none; stroke: var(--border-bright); stroke-width: 1.4; }
+  .art .arrow { fill: none; stroke: var(--text-dim); stroke-width: 1.65; marker-end: url(#gallery-arrow); }
+  .art .dim { stroke-dasharray: 4 4; }
+  .art .signal { stroke: var(--accent); fill: none; stroke-width: 2.4; }
+  .art .blue { fill: var(--info); }
+  .art .amber { fill: var(--accent); }
+  .bottom { padding-bottom: 22px; border-top: 1px solid var(--border); color: var(--text-dim); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ve-ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    <linearGradient id="ve-node" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--node-top)"/><stop offset="1" style="stop-color:var(--surface)"/></linearGradient>
+    <pattern id="ve-w-on" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8" height="8" rx="1.5" style="fill:var(--accent)"/></pattern>
+    <pattern id="ve-w-off" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="7" height="7" rx="1.5" style="fill:none;stroke:var(--text-dim)"/></pattern>
+  </defs>
+</svg>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <marker id="gallery-arrow" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3.5"><path d="M0 0 7 3.5 0 7z" fill="var(--text-dim)"/></marker>
+</defs></svg>
+<header class="intro sheet" id="inicio">
+  <p class="eyebrow">Laboratorio / sin SVG escrito a mano</p>
+  <h1>Lo que Visual Explainer dibuja desde sus etiquetas</h1>
+  <p class="lead">Las primeras figuras salen de etiquetas del kit; al final se ven ejemplos ilustrativos en SVG. <strong>«Sí» significa que hoy podés pegar esas mismas etiquetas en Pi y obtener el visual inline</strong>, sin convertirlo antes a PNG, sin un visor y sin cambiar de formato.</p>
+  <p class="mini">Rich Explainer = nuestra extensión. Orbit Rich Content = el plugin de referencia. Los mostramos por separado para no confundirlos.</p>
+</header>
+<nav class="jump" aria-label="Secciones"><a href="#hoy">Compatible hoy</a><a href="#flujo">El flujo completo del kit</a><a href="#datos">Gráficas del kit</a><a href="#alcance">Otros dibujos en SVG</a></nav>
+<main class="sheet">
+  <section id="hoy" aria-labelledby="hoy-title">
+    <div class="section-head"><h2 id="hoy-title">El mismo bloque funciona en nuestro Pi</h2><p>Son tres usos de <code>&lt;ve-flow&gt;</code>, no tres motores. La extensión admite 2–6 nodos, 1–8 flechas y dos columnas.</p></div>
+    <div class="grid"><figure class="specimen" data-inline-now="yes">
+  <p class="kind"><code>&lt;ve-flow&gt; + &lt;ve-node&gt; + &lt;ve-edge&gt;</code></p>
+  <h3>Una llamada entre servicios</h3>
+  <div class="badges"><span class="badge yes">Rich Explainer: sí</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing" data-sample>
+    <div class="frame"><svg class="ve-svg ve-flow" style="--min: 374px; --max: 567px" viewBox="0 0 436 96" role="img" aria-label="La API consulta una clave en Redis"><g><path class="ve-e" d="M156 48H280"/><text class="ve-el" x="218" y="39">consulta</text></g><g class="ve-n is-key" transform="translate(16 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">API</text></g><g class="ve-n" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Redis</text></g></svg></div>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-flow label=&quot;La API consulta una clave en Redis&quot;&gt;
+  &lt;ve-node id=&quot;api&quot; at=&quot;1 1&quot; key&gt;API&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;redis&quot; at=&quot;2 1&quot;&gt;Redis&lt;/ve-node&gt;
+  &lt;ve-edge from=&quot;api&quot; to=&quot;redis&quot; label=&quot;consulta&quot;/&gt;
+&lt;/ve-flow&gt;</code></pre></details>
+  <figcaption>Nodo principal con key y una flecha con label. Es el subconjunto que ya entiende nuestro bloque visual.</figcaption>
+</figure>
+<figure class="specimen" data-inline-now="yes">
+  <p class="kind"><code>&lt;ve-flow&gt; en cuadrícula</code></p>
+  <h3>Pipeline de cuatro pasos</h3>
+  <div class="badges"><span class="badge yes">Rich Explainer: sí</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing" data-sample>
+    <div class="frame"><svg class="ve-svg ve-flow" style="--min: 374px; --max: 567px" viewBox="0 0 436 216" role="img" aria-label="Ingestión de un registro en cuatro pasos"><g><path class="ve-e" d="M156 48H280"/></g><g><path class="ve-e" d="M350 80V136"/></g><g><path class="ve-e" d="M280 168H156"/></g><g class="ve-n" transform="translate(16 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Recibir</text></g><g class="ve-n is-key" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Validar</text></g><g class="ve-n" transform="translate(280 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Transformar</text></g><g class="ve-n" transform="translate(16 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Persistir</text></g></svg></div>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-flow label=&quot;Ingestión de un registro en cuatro pasos&quot;&gt;
+  &lt;ve-node id=&quot;recibir&quot; at=&quot;1 1&quot;&gt;Recibir&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;validar&quot; at=&quot;2 1&quot; key&gt;Validar&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;mapear&quot; at=&quot;2 2&quot;&gt;Transformar&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;guardar&quot; at=&quot;1 2&quot;&gt;Persistir&lt;/ve-node&gt;
+  &lt;ve-edge from=&quot;recibir&quot; to=&quot;validar&quot;/&gt;
+  &lt;ve-edge from=&quot;validar&quot; to=&quot;mapear&quot;/&gt;
+  &lt;ve-edge from=&quot;mapear&quot; to=&quot;guardar&quot;/&gt;
+&lt;/ve-flow&gt;</code></pre></details>
+  <figcaption>La misma etiqueta sirve para ordenar etapas. El kit traza las flechas y no hay coordenadas SVG.</figcaption>
+</figure>
+<figure class="specimen" data-inline-now="yes">
+  <p class="kind"><code>&lt;ve-flow&gt; con bifurcación</code></p>
+  <h3>Un evento, dos destinos</h3>
+  <div class="badges"><span class="badge yes">Rich Explainer: sí</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing" data-sample>
+    <div class="frame"><svg class="ve-svg ve-flow" style="--min: 374px; --max: 567px" viewBox="0 0 436 216" role="img" aria-label="Redis entrega el evento a Sofia API y ADX"><g><path class="ve-e" d="M156 108H350V80"/></g><g><path class="ve-e" d="M156 108H350V136"/></g><g class="ve-n is-key" transform="translate(16 76)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Redis</text></g><g class="ve-n" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Sofia API</text></g><g class="ve-n" transform="translate(280 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">ADX</text></g></svg></div>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-flow label=&quot;Redis entrega el evento a Sofia API y ADX&quot;&gt;
+  &lt;ve-node id=&quot;redis&quot; at=&quot;1 1.5&quot; key&gt;Redis&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;sofia&quot; at=&quot;2 1&quot;&gt;Sofia API&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;adx&quot; at=&quot;2 2&quot;&gt;ADX&lt;/ve-node&gt;
+  &lt;ve-edge from=&quot;redis&quot; to=&quot;sofia&quot;/&gt;
+  &lt;ve-edge from=&quot;redis&quot; to=&quot;adx&quot;/&gt;
+&lt;/ve-flow&gt;</code></pre></details>
+  <figcaption>Una fila intermedia (1.5) ubica el nodo de origen entre dos destinos. Es el patrón que ya probamos en Herdr.</figcaption>
+</figure></div>
+  </section>
+  <section id="flujo" aria-labelledby="flujo-title">
+    <div class="section-head"><h2 id="flujo-title">El kit ya puede dibujar estos flujos más expresivos</h2><p>El navegador no es el impedimento: estas etiquetas sí se compilaron aquí. Lo que falta es habilitarlas en nuestra entrada inline.</p></div>
+    <div class="grid"><figure class="specimen" data-inline-now="no">
+  <p class="kind"><code>&lt;ve-region&gt; dentro de &lt;ve-flow&gt;</code></p>
+  <h3>Zona de red privada</h3>
+  <div class="badges"><span class="badge no">Rich Explainer: no</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing" data-sample>
+    <div class="frame"><svg class="ve-svg ve-flow" style="--min: 374px; --max: 567px" viewBox="0 -18 436 234" role="img" aria-label="La API y el worker comparten una red privada"><rect class="ve-bnd" x="266" y="-14" width="168" height="228" rx="8"/><text class="ve-bnd-t" x="278" y="6">Red privada</text><g><path class="ve-e" d="M156 48H280"/><text class="ve-el" x="218" y="39">HTTPS</text></g><g><path class="ve-e" d="M350 80V136"/></g><g class="ve-n" transform="translate(16 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Internet</text></g><g class="ve-n is-key" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">API</text></g><g class="ve-n" transform="translate(280 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Worker</text></g></svg></div>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-flow label=&quot;La API y el worker comparten una red privada&quot;&gt;
+  &lt;ve-node id=&quot;internet&quot; at=&quot;1 1&quot;&gt;Internet&lt;/ve-node&gt;
+  &lt;ve-region id=&quot;privada&quot; label=&quot;Red privada&quot;&gt;
+    &lt;ve-node id=&quot;api&quot; at=&quot;2 1&quot; key&gt;API&lt;/ve-node&gt;
+    &lt;ve-node id=&quot;worker&quot; at=&quot;2 2&quot;&gt;Worker&lt;/ve-node&gt;
+  &lt;/ve-region&gt;
+  &lt;ve-edge from=&quot;internet&quot; to=&quot;api&quot; label=&quot;HTTPS&quot;/&gt;
+  &lt;ve-edge from=&quot;api&quot; to=&quot;worker&quot;/&gt;
+&lt;/ve-flow&gt;</code></pre></details>
+  <figcaption>El kit rodea los nodos declarados dentro de la región. Ya existe esa etiqueta; nuestro validador todavía no admite grupos.</figcaption>
+</figure>
+<figure class="specimen" data-inline-now="no">
+  <p class="kind"><code>&lt;ve-node shape=&quot;db&quot; sub=&quot;…&quot;&gt;</code></p>
+  <h3>Un servicio y su base de datos</h3>
+  <div class="badges"><span class="badge no">Rich Explainer: no</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing" data-sample>
+    <div class="frame"><svg class="ve-svg ve-flow" style="--min: 374px; --max: 567px" viewBox="0 0 436 96" role="img" aria-label="El worker guarda eventos en Postgres"><g><path class="ve-e" d="M156 48H280"/><text class="ve-el" x="218" y="39">guarda</text></g><g class="ve-n" transform="translate(16 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="25">Worker</text><text class="sub" x="70" y="46">ingestión</text></g><g class="ve-n is-key" transform="translate(280 16)"><path class="sh" d="M0 8V56A70 8 0 0 0 140 56V8"/><ellipse class="sh lid" cx="70" cy="8" rx="70" ry="8"/><text x="70" y="38">Postgres</text></g></svg></div>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-flow label=&quot;El worker guarda eventos en Postgres&quot;&gt;
+  &lt;ve-node id=&quot;worker&quot; at=&quot;1 1&quot; sub=&quot;ingestión&quot;&gt;Worker&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;pg&quot; at=&quot;2 1&quot; shape=&quot;db&quot; key&gt;Postgres&lt;/ve-node&gt;
+  &lt;ve-edge from=&quot;worker&quot; to=&quot;pg&quot; label=&quot;guarda&quot;/&gt;
+&lt;/ve-flow&gt;</code></pre></details>
+  <figcaption>El cilindro y los subtítulos vienen del kit. El plugin solo admite id, at y key en los nodos.</figcaption>
+</figure>
+<figure class="specimen" data-inline-now="no">
+  <p class="kind"><code>&lt;ve-edge hot&gt; y &lt;ve-edge async&gt;</code></p>
+  <h3>Una llamada síncrona y otra asíncrona</h3>
+  <div class="badges"><span class="badge no">Rich Explainer: no</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing" data-sample>
+    <div class="frame"><svg class="ve-svg ve-flow" style="--min: 374px; --max: 567px" viewBox="0 0 436 216" role="img" aria-label="La API publica en una cola y consulta Postgres"><g><path class="ve-e is-async" d="M156 48H280"/><text class="ve-el" x="218" y="39">publica</text></g><g><path class="ve-e is-hot" d="M86 80V136"/><text class="ve-el r" x="94" y="113">lee</text></g><g class="ve-n" transform="translate(16 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">API</text></g><g class="ve-n" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Cola</text></g><g class="ve-n" transform="translate(16 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Postgres</text></g></svg></div>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-flow label=&quot;La API publica en una cola y consulta Postgres&quot;&gt;
+  &lt;ve-node id=&quot;api&quot; at=&quot;1 1&quot;&gt;API&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;cola&quot; at=&quot;2 1&quot;&gt;Cola&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;pg&quot; at=&quot;1 2&quot;&gt;Postgres&lt;/ve-node&gt;
+  &lt;ve-edge from=&quot;api&quot; to=&quot;cola&quot; async label=&quot;publica&quot;/&gt;
+  &lt;ve-edge from=&quot;api&quot; to=&quot;pg&quot; hot label=&quot;lee&quot;/&gt;
+&lt;/ve-flow&gt;</code></pre></details>
+  <figcaption>El estilo de la flecha codifica qué camino importa y cuál es asíncrono. Hoy el plugin admite label, pero no esas marcas.</figcaption>
+</figure>
+<figure class="specimen" data-inline-now="no">
+  <p class="kind"><code>&lt;ve-edge gone&gt; y &lt;ve-node new&gt;</code></p>
+  <h3>Una ruta retirada y un destino nuevo</h3>
+  <div class="badges"><span class="badge no">Rich Explainer: no</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing" data-sample>
+    <div class="frame"><svg class="ve-svg ve-flow" style="--min: 374px; --max: 567px" viewBox="0 0 436 216" role="img" aria-label="La entrega migra del worker viejo al nuevo"><g><path class="ve-e is-hot" d="M156 48H280"/><text class="ve-el" x="218" y="39">activa</text></g><g><path class="ve-e is-gone" d="M86 80V136"/><text class="ve-el r" x="94" y="113">retirada</text><text class="ve-x" x="86" y="108">✕</text></g><g class="ve-n" transform="translate(16 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Cola</text></g><g class="ve-n is-new" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Worker nuevo</text></g><g class="ve-n" transform="translate(16 136)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Worker viejo</text></g></svg></div>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-flow label=&quot;La entrega migra del worker viejo al nuevo&quot;&gt;
+  &lt;ve-node id=&quot;cola&quot; at=&quot;1 1&quot;&gt;Cola&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;nuevo&quot; at=&quot;2 1&quot; new&gt;Worker nuevo&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;viejo&quot; at=&quot;1 2&quot;&gt;Worker viejo&lt;/ve-node&gt;
+  &lt;ve-edge from=&quot;cola&quot; to=&quot;nuevo&quot; hot label=&quot;activa&quot;/&gt;
+  &lt;ve-edge from=&quot;cola&quot; to=&quot;viejo&quot; gone label=&quot;retirada&quot;/&gt;
+&lt;/ve-flow&gt;</code></pre></details>
+  <figcaption>El kit marca una ruta retirada y un nodo nuevo en una figura estática. Nuestro plugin no admite esos atributos.</figcaption>
+</figure>
+<figure class="specimen wide" data-inline-now="no">
+  <p class="kind"><code>&lt;ve-flow&gt; con una tercera columna</code></p>
+  <h3>Tres servicios en línea</h3>
+  <div class="badges"><span class="badge no">Rich Explainer: no</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing" data-sample>
+    <div class="frame"><svg class="ve-svg ve-flow" style="--min: 600px; --max: 910px" viewBox="0 0 700 96" role="img" aria-label="Cliente, API y Redis en una sola fila"><g><path class="ve-e" d="M156 48H280"/></g><g><path class="ve-e" d="M420 48H544"/></g><g class="ve-n" transform="translate(16 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Cliente</text></g><g class="ve-n is-key" transform="translate(280 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">API</text></g><g class="ve-n" transform="translate(544 16)"><rect class="sh" width="140" height="64" rx="6"/><text x="70" y="32">Redis</text></g></svg></div>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-flow label=&quot;Cliente, API y Redis en una sola fila&quot;&gt;
+  &lt;ve-node id=&quot;cliente&quot; at=&quot;1 1&quot;&gt;Cliente&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;api&quot; at=&quot;2 1&quot; key&gt;API&lt;/ve-node&gt;
+  &lt;ve-node id=&quot;redis&quot; at=&quot;3 1&quot;&gt;Redis&lt;/ve-node&gt;
+  &lt;ve-edge from=&quot;cliente&quot; to=&quot;api&quot;/&gt;
+  &lt;ve-edge from=&quot;api&quot; to=&quot;redis&quot;/&gt;
+&lt;/ve-flow&gt;</code></pre></details>
+  <figcaption>Es el mismo tipo de flujo, pero el plugin limita las columnas a 1 y 2 para acotar la captura.</figcaption>
+</figure></div>
+  </section>
+  <section id="datos" aria-labelledby="datos-title">
+    <div class="section-head"><h2 id="datos-title">Tres gráficas que el kit dibuja desde datos</h2><p>Pi escribiría etiquetas y valores, no rutas, coordenadas ni estilos SVG.</p></div>
+    <div class="grid"><figure class="specimen" data-inline-now="no">
+  <p class="kind"><code>&lt;ve-bars&gt; + &lt;ve-bar&gt;</code></p>
+  <h3>Comparar latencias</h3>
+  <div class="badges"><span class="badge no">Rich Explainer: no</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing frame chart" data-sample>
+    <svg class="ve-bars" viewBox="0 0 240 52" role="img" aria-label="Un hit tarda 1 ms frente a 9 ms de un miss"><text y="12">hit</text><rect x="84" y="5" width="10" height="14" rx="2"/><text x="102" y="12">1 ms</text><text y="40">miss</text><rect class="hot" x="84" y="33" width="90" height="14" rx="2"/><text x="182" y="40">9 ms</text></svg>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-bars unit=&quot;ms&quot; max=&quot;10&quot; label=&quot;Un hit tarda 1 ms frente a 9 ms de un miss&quot;&gt;
+  &lt;ve-bar value=&quot;1&quot;&gt;hit&lt;/ve-bar&gt;
+  &lt;ve-bar value=&quot;9&quot; hot&gt;miss&lt;/ve-bar&gt;
+&lt;/ve-bars&gt;</code></pre></details>
+  <figcaption>El kit dibuja las barras desde los valores. Nos falta aceptar el bloque de datos y capturar esa figura.</figcaption>
+</figure>
+<figure class="specimen" data-inline-now="no">
+  <p class="kind"><code>&lt;ve-waffle&gt;</code></p>
+  <h3>94 de cada 100 lecturas</h3>
+  <div class="badges"><span class="badge no">Rich Explainer: no</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing frame chart" data-sample>
+    <svg class="ve-waffle" viewBox="0 0 170 100" role="img" aria-label="94 de 100 lecturas se resuelven en caché"><rect x="0" y="0" width="100" height="90" fill="url(#ve-w-on)"/><rect x="0" y="90" width="40" height="10" fill="url(#ve-w-on)"/><rect x="40" y="90" width="60" height="10" fill="url(#ve-w-off)"/><path class="ann" d="M104 95H114"/><text x="118" y="95">6 misses</text></svg>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-waffle value=&quot;94&quot; note=&quot;6 misses&quot;
+  label=&quot;94 de 100 lecturas se resuelven en caché&quot;&gt;&lt;/ve-waffle&gt;</code></pre></details>
+  <figcaption>Una etiqueta genera las cien celdas. El kit la compila, pero nuestro plugin todavía no reconoce ese tipo.</figcaption>
+</figure>
+<figure class="specimen" data-inline-now="no">
+  <p class="kind"><code>&lt;ve-stack&gt; + &lt;ve-bar&gt;</code></p>
+  <h3>Repartir un total</h3>
+  <div class="badges"><span class="badge no">Rich Explainer: no</span><span class="badge no">Orbit Rich Content: no</span></div>
+  <div class="drawing frame chart" data-sample>
+    <svg class="ve-svg ve-stack" viewBox="0 0 800 70" role="img" aria-label="De 100 mil lecturas, Redis sirve 74 mil y Postgres 26 mil"><rect x="0" y="0" width="592" height="40"/><text x="296" y="62">Redis 74k</text><rect class="hot" x="592" y="0" width="208" height="40"/><text x="696" y="62">Postgres 26k</text></svg>
+  </div>
+  <details><summary>Ver las etiquetas exactas</summary><pre><code>&lt;ve-stack unit=&quot;k&quot; label=&quot;De 100 mil lecturas, Redis sirve 74 mil y Postgres 26 mil&quot;&gt;
+  &lt;ve-bar value=&quot;74&quot;&gt;Redis&lt;/ve-bar&gt;
+  &lt;ve-bar value=&quot;26&quot; hot&gt;Postgres&lt;/ve-bar&gt;
+&lt;/ve-stack&gt;</code></pre></details>
+  <figcaption>El kit arma una sola barra proporcional. Nuestro plugin no admite ni captura aún esa figura.</figcaption>
+</figure></div>
+  </section>
+  <section id="alcance" aria-labelledby="alcance-title">
+    <div class="section-head"><p class="eyebrow">Muestrario extra / SVG estático</p><h2 id="alcance-title">Así se ven las figuras sin etiqueta nativa</h2><p>Visual Explainer puede incluir estos dibujos en una página, pero aquí la figura está descrita en SVG, no con una etiqueta corta como <code>&lt;ve-flow&gt;</code>. La marca «no directo» significa que hoy ninguno de los dos plugins acepta ese SVG como bloque inline. Si lo convertís antes a PNG, es otro camino.</p></div>
+    <div class="grid">
+<figure class="specimen"><p class="kind">SVG de ejemplo · sin etiqueta nativa</p><h3>Secuencia · quién llama a quién</h3><div class="badges"><span class="badge no">Rich Explainer: no directo</span><span class="badge no">Orbit Rich Content: no directo</span></div><div class="frame">
+        <svg class="art" viewBox="0 0 440 170" role="img" aria-label="El cliente hace GET a la API; la API lee Redis y devuelve HTTP 200 al cliente">
+          <path class="line dim" d="M75 41V158 M220 41V158 M365 41V158"/>
+          <rect class="box" x="22" y="7" width="106" height="32" rx="5"/><rect class="box hot" x="167" y="7" width="106" height="32" rx="5"/><rect class="box" x="312" y="7" width="106" height="32" rx="5"/>
+          <text x="75" y="28" text-anchor="middle">Cliente</text><text x="220" y="28" text-anchor="middle">API</text><text x="365" y="28" text-anchor="middle">Redis</text>
+          <path class="arrow" d="M75 72H218 M220 104H363"/><path class="arrow dim" d="M220 137H77"/>
+          <text class="small" x="101" y="65">GET /perfil</text><text class="small" x="252" y="97">lee clave</text><text class="small" x="113" y="130">HTTP 200</text>
+        </svg></div><figcaption>El tiempo baja y cada columna corresponde a un participante.</figcaption>
+      </figure>
+<figure class="specimen"><p class="kind">SVG de ejemplo · sin etiqueta nativa</p><h3>Carriles · quién se encarga</h3><div class="badges"><span class="badge no">Rich Explainer: no directo</span><span class="badge no">Orbit Rich Content: no directo</span></div><div class="frame">
+        <svg class="art" viewBox="0 0 440 153" role="img" aria-label="El equipo de API recibe una petición y el worker se encarga de validar y guardar">
+          <path class="line" d="M84 9V145 M0 75H440"/><text class="small" x="8" y="39">API</text><text class="small" x="8" y="114">Worker</text>
+          <path class="arrow" d="M201 40H227V112H255 M335 112H353"/>
+          <rect class="box" x="101" y="20" width="100" height="40" rx="6"/><rect class="box hot" x="255" y="92" width="80" height="40" rx="6"/><rect class="box" x="355" y="92" width="78" height="40" rx="6"/>
+          <text x="151" y="45" text-anchor="middle">Recibir</text><text x="295" y="117" text-anchor="middle">Validar</text><text x="394" y="117" text-anchor="middle">Guardar</text>
+        </svg></div><figcaption>La flecha cruza el carril cuando cambia el responsable.</figcaption>
+      </figure>
+<figure class="specimen"><p class="kind">SVG de ejemplo · sin etiqueta nativa</p><h3>ERD · una orden tiene varios pagos</h3><div class="badges"><span class="badge no">Rich Explainer: no directo</span><span class="badge no">Orbit Rich Content: no directo</span></div><div class="frame">
+        <svg class="art" viewBox="0 0 440 147" role="img" aria-label="Tabla órdenes con clave primaria id; tabla pagos con clave primaria id y foránea orden_id; relación uno a muchos">
+          <rect class="box" x="15" y="16" width="151" height="109" rx="5"/><rect class="box hot" x="273" y="16" width="151" height="109" rx="5"/>
+          <path class="line" d="M15 48H166 M273 48H424 M166 77H273 M179 67V87 M273 67L259 77 273 87"/>
+          <text x="29" y="38">órdenes</text><text x="289" y="38">pagos</text><text class="small" x="29" y="71">PK · id</text><text class="small" x="29" y="96">estado</text><text class="small" x="289" y="71">PK · id</text><text class="small" x="289" y="96">FK · orden_id</text><text class="small" x="198" y="63">1 : N</text>
+        </svg></div><figcaption>Los campos y la cardinalidad importan más que el recorrido.</figcaption>
+      </figure>
+<figure class="specimen"><p class="kind">SVG de ejemplo · sin etiqueta nativa</p><h3>Clases · interfaz y dos implementaciones</h3><div class="badges"><span class="badge no">Rich Explainer: no directo</span><span class="badge no">Orbit Rich Content: no directo</span></div><div class="frame">
+        <svg class="art" viewBox="0 0 440 170" role="img" aria-label="HttpSink y RedisSink implementan la interfaz Sink, que declara send">
+          <path class="line dim" d="M105 107V82H220V61 M335 107V82H220"/><path class="line" d="M213 62 220 54 227 62Z"/>
+          <rect class="box hot" x="150" y="6" width="140" height="48" rx="5"/><rect class="box" x="25" y="107" width="160" height="49" rx="5"/><rect class="box" x="255" y="107" width="160" height="49" rx="5"/>
+          <text x="220" y="25" text-anchor="middle">Sink</text><text class="small" x="220" y="44" text-anchor="middle">+ send(event)</text><text x="105" y="137" text-anchor="middle">HttpSink</text><text x="335" y="137" text-anchor="middle">RedisSink</text>
+        </svg></div><figcaption>La relación describe tipos, no una llamada en tiempo de ejecución.</figcaption>
+      </figure>
+<figure class="specimen"><p class="kind">SVG de ejemplo · sin etiqueta nativa</p><h3>Plan · dependencias y trabajo paralelo</h3><div class="badges"><span class="badge no">Rich Explainer: no directo</span><span class="badge no">Orbit Rich Content: no directo</span></div><div class="frame">
+        <svg class="art" viewBox="0 0 440 155" role="img" aria-label="Validar empieza el día 1, probar empieza el día 2, desplegar empieza el día 4">
+          <path class="line" d="M122 28V142 M199 28V142 M276 28V142 M353 28V142 M430 28V142 M122 28H430"/>
+          <text class="small" x="137" y="20">Día 1</text><text class="small" x="214" y="20">Día 2</text><text class="small" x="291" y="20">Día 3</text><text class="small" x="368" y="20">Día 4</text>
+          <text x="8" y="58">Validar</text><text x="8" y="92">Probar</text><text x="8" y="126">Desplegar</text>
+          <rect class="blue" x="123" y="43" width="152" height="17" rx="3"/><rect class="blue" x="200" y="77" width="152" height="17" rx="3"/><rect class="amber" x="354" y="111" width="75" height="17" rx="3"/>
+        </svg></div><figcaption>Una línea de tiempo o Gantt pone duración y solapamiento en el eje horizontal.</figcaption>
+      </figure>
+<figure class="specimen"><p class="kind">SVG de ejemplo · sin etiqueta nativa</p><h3>Línea o sparkline · detectar un pico</h3><div class="badges"><span class="badge no">Rich Explainer: no directo</span><span class="badge no">Orbit Rich Content: no directo</span></div><div class="frame">
+        <svg class="art" viewBox="0 0 440 137" role="img" aria-label="La latencia sube de 40 a 180 ms a las 12:09 y vuelve a 50 ms a las 12:15">
+          <path class="line" d="M51 34H415 M51 103H415 M51 27V103"/><text class="small" x="0" y="38">180 ms</text><text class="small" x="0" y="106">0 ms</text><text class="small" x="51" y="124">12:00</text><text class="small" x="359" y="124">12:15</text>
+          <polyline class="signal" points="51,87 104,86 157,80 210,85 263,34 316,68 369,83 415,84"/><circle class="amber" cx="263" cy="34" r="4"/><text x="278" y="26">Pico 12:09</text>
+        </svg></div><figcaption>La forma del pico importa más que una lista de muestras.</figcaption>
+      </figure>
+<figure class="specimen"><p class="kind">SVG de ejemplo · sin etiqueta nativa</p><h3>Histograma · ver dónde cae la mayoría</h3><div class="badges"><span class="badge no">Rich Explainer: no directo</span><span class="badge no">Orbit Rich Content: no directo</span></div><div class="frame">
+        <svg class="art" viewBox="0 0 440 137" role="img" aria-label="La mayor parte de las peticiones tarda entre 10 y 20 ms">
+          <path class="line" d="M40 22V105H423"/><rect class="blue" x="54" y="75" width="64" height="30"/><rect class="amber" x="119" y="26" width="64" height="79"/><rect class="blue" x="184" y="54" width="64" height="51"/><rect class="blue" x="249" y="75" width="64" height="30"/><rect class="blue" x="314" y="90" width="64" height="15"/>
+          <text class="small" x="50" y="125">0</text><text class="small" x="112" y="125">10</text><text class="small" x="176" y="125">20</text><text class="small" x="241" y="125">30</text><text class="small" x="305" y="125">40</text><text class="small" x="369" y="125">50 ms</text>
+        </svg></div><figcaption>Los intervalos revelan la distribución, no el orden temporal.</figcaption>
+      </figure>
+<figure class="specimen"><p class="kind">SVG de ejemplo · sin etiqueta nativa</p><h3>Dispersión · señalar un caso atípico</h3><div class="badges"><span class="badge no">Rich Explainer: no directo</span><span class="badge no">Orbit Rich Content: no directo</span></div><div class="frame">
+        <svg class="art" viewBox="0 0 440 137" role="img" aria-label="A más peticiones sube la latencia, con una observación que queda por encima de esa tendencia">
+          <path class="line" d="M55 29V102H417"/><text class="small" x="12" y="21">Latencia</text><text class="small" x="323" y="125">Peticiones/s</text>
+          <g class="blue"><circle cx="93" cy="87" r="5"/><circle cx="133" cy="80" r="5"/><circle cx="167" cy="72" r="5"/><circle cx="203" cy="73" r="5"/><circle cx="230" cy="62" r="5"/><circle cx="265" cy="61" r="5"/><circle cx="301" cy="51" r="5"/><circle cx="338" cy="44" r="5"/></g><circle class="amber" cx="228" cy="28" r="5"/><text x="244" y="34">Atípico</text>
+        </svg></div><figcaption>Relaciona dos variables y deja ver los puntos que no siguen el patrón.</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+<footer class="bottom"><p class="mini">Etiquetas: <code>visual-explainer/plugins/visual-explainer/references/kit.md</code>. Entrada actual: <code>rich-explainer/flow-source.mjs</code>. Orbit: <code>Pi/pi-rich-content/src/pictures/visual-types.ts</code> y <code>src/markdown/block-renderer.ts</code>.</p></footer>
+
+</body>
+</html>

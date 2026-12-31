@@ -1,8 +1,21 @@
 import puppeteer from 'puppeteer-core';
 import { renderPage } from 'visual-explainer/plugins/visual-explainer/kit/render.mjs';
+import { drawClasses, drawSequence } from './draw-uml.mjs';
 
-function documentFor({ html, kind }) {
-  const figure = kind === 've-flow' ? html : `<div class="frame chart">${html}</div>`;
+function figureMarkup(visual) {
+  switch (visual.kind) {
+    case 've-sequence':
+      return `<div class="frame">${drawSequence(visual)}</div>`;
+    case 've-classes':
+      return `<div class="frame">${drawClasses(visual)}</div>`;
+    case 've-flow':
+      return visual.html;
+    default:
+      return `<div class="frame chart">${visual.html}</div>`;
+  }
+}
+
+function documentFor(visual) {
   return `<!doctype html>
 <html lang="es" data-register="blueprint">
 <head>
@@ -15,9 +28,19 @@ function documentFor({ html, kind }) {
     #rich-figure .chart:has(.ve-bars) { width: 360px; }
     #rich-figure .chart:has(.ve-waffle) { width: 240px; }
     #rich-figure .chart:has(.ve-stack) { width: 760px; }
+    .rich-uml { display: block; font: 13px var(--font-mono); }
+    .rich-uml .uml-name { fill: var(--text); font-weight: 700; }
+    .rich-uml .uml-detail { fill: var(--text-dim); }
+    .rich-uml .uml-box { fill: var(--surface); stroke: var(--border-bright); }
+    .rich-uml .uml-interface { stroke: var(--accent); }
+    .rich-uml .uml-line { fill: none; stroke: var(--text-dim); stroke-width: 1.5; }
+    .rich-uml .uml-life { stroke: var(--border-bright); }
+    .rich-uml .uml-dashed { stroke-dasharray: 4 4; }
+    .rich-uml .uml-arrow { fill: var(--text-dim); }
+    .rich-uml .uml-triangle { fill: var(--bg); stroke: var(--text-dim); stroke-width: 1.5; }
   </style>
 </head>
-<body><div id="rich-figure">${figure}</div></body>
+<body><div id="rich-figure">${figureMarkup(visual)}</div></body>
 </html>`;
 }
 
@@ -49,7 +72,7 @@ export async function renderVisual(visual, sessionSignal) {
 
     const figure = await page.$('#rich-figure > .frame:has(> svg[role="img"])');
     if (!figure) {
-      throw new Error('Visual Explainer did not produce a figure.');
+      throw new Error('Rich Explainer did not produce a figure.');
     }
 
     return await figure.screenshot({ type: 'png', encoding: 'base64' });

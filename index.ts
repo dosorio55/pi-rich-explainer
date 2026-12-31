@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { getCapabilities, Image, Markdown, type TUI } from '@earendil-works/pi-tui';
 import { markVisual } from './demo-markdown.mjs';
@@ -9,14 +10,7 @@ type RenderToken = (this: Markdown, token: MarkdownToken, width: number, ...rest
 type Figure = { source: string; visual?: ReturnType<typeof parseVisual>; started?: boolean; image?: Image; failed?: boolean };
 type Session = { abort: AbortController; queue: Promise<void>; pending: number };
 
-const guidance = [
-  'Use one fenced `visual` block only if a static figure helps. Keep prose, code and tables in Markdown. Give every figure a concise label attribute and explain key details in prose.',
-  '<ve-flow label="…">: 1–6 <ve-node id="a" at="1 1">Text</ve-node> and up to 8 <ve-edge from="a" to="b"/>. Grid 1–3 per axis, including half steps; use unique cells, lowercase IDs and node text ≤18 chars.',
-  'Optional: group nodes in <ve-region id="zone" label="Short zone">; node sub="…" (≤16) or <small>…</small>, shape="db"; node/edge flags key, hot, async, new, gone, breaks, may-break, bug-path; edge label ≤12.',
-  '<ve-bars label="…" unit="ms"> and <ve-stack label="…"> take 1–8 <ve-bar value="12" hot>Short name</ve-bar> (nonnegative decimal, optional hot). Bars can set max for a shared scale (names ≤9, value with unit ≤6). Stacks require a positive total.',
-  '<ve-waffle label="…" value="94" note="6 misses"/> uses an integer percent from 0 to 100 and an optional note ≤12.',
-  'Use only these static tags and attributes. No Mermaid, HTML, CSS, scripts, auto or replay attributes.',
-].join('\n');
+const guidance = readFileSync(new URL('./visual-guidance.txt', import.meta.url), 'utf8').trimEnd();
 
 export default function richExplainer(pi: ExtensionAPI) {
   const marker = `rich-explainer-${randomUUID()}`;
@@ -49,13 +43,13 @@ export default function richExplainer(pi: ExtensionAPI) {
 
     const { visual } = figure;
     if (!visual) {
-      return ['Figura no disponible: el bloque visual no es válido.'];
+      return ['Figure unavailable: invalid visual block.'];
     }
 
     const active = session;
     const screen = tui;
     if (!active || !screen || !canShowImages()) {
-      return [`Figura: ${visual.title} (texto alternativo).`];
+      return [`Figure: ${visual.title} (text fallback).`];
     }
 
     if (!figure.started && !figure.failed) {
@@ -88,10 +82,10 @@ export default function richExplainer(pi: ExtensionAPI) {
     }
 
     if (figure.failed) {
-      return [`No se pudo dibujar la figura: ${visual.title}.`];
+      return [`Could not render the figure: ${visual.title}.`];
     }
 
-    return figure.image?.render(width) ?? ['Preparando visual…'];
+    return figure.image?.render(width) ?? ['Rendering figure…'];
   }
 
   pi.registerMarkdownTransformer((markdown, { isStreaming }) => {
@@ -114,7 +108,7 @@ export default function richExplainer(pi: ExtensionAPI) {
     }
 
     if (!original || (prototype.renderToken !== original && prototype.renderToken !== renderToken)) {
-      ctx.ui.notify('Rich Explainer: el enganche Markdown no está disponible.', 'warning');
+      ctx.ui.notify('Rich Explainer: the Markdown renderer hook is unavailable.', 'warning');
       return;
     }
 

@@ -19,7 +19,7 @@ function onlyAttributes(element, allowed) {
   requireVisual(Object.keys(element.attrs).every((key) => allowed.includes(key)));
 }
 
-function label(value, maxLength) {
+function label(value, maxLength = Infinity) {
   const text = value?.trim();
   requireVisual(text && text.length <= maxLength && !controls.test(text));
   return text;
@@ -143,13 +143,93 @@ function chartMarkup(chart) {
   return { attrs: unit + (sharedScale ? attr('max', attrs.max) : ''), content: markup.join('\n') };
 }
 
+function sequenceData(figure) {
+  const participants = new Map();
+  const messages = [];
+
+  for (const child of elements(figure)) {
+    const { attrs } = child;
+    requireVisual(child.closeRaw);
+
+    if (child.name === 've-participant') {
+      onlyAttributes(child, ['id']);
+      requireVisual(!messages.length && idPattern.test(attrs.id ?? '') && !participants.has(attrs.id));
+      participants.set(attrs.id, textOf(child.children, 24));
+      continue;
+    }
+
+    requireVisual(child.name === 've-message');
+    onlyAttributes(child, ['from', 'to', 'kind']);
+    const { from, to, kind } = attrs;
+    requireVisual(participants.has(from) && participants.has(to) && from !== to);
+    requireVisual(kind === undefined || kind === 'return');
+    messages.push({ from, to, reply: kind === 'return', text: textOf(child.children, 56) });
+  }
+
+  requireVisual(participants.size >= 2 && participants.size <= 4 && messages.length >= 1 && messages.length <= 8);
+  return { participants, messages };
+}
+
+function classData(figure) {
+  const types = new Map();
+
+  for (const child of elements(figure)) {
+    const { attrs } = child;
+    const isInterface = child.name === 've-interface';
+    requireVisual((isInterface || child.name === 've-class') && (child.closeRaw || child.selfClose));
+    onlyAttributes(child, isInterface ? ['id', 'name'] : ['id', 'name', 'extends', 'implements']);
+    requireVisual(idPattern.test(attrs.id ?? '') && !types.has(attrs.id));
+    requireVisual(attrs.extends === undefined || attrs.implements === undefined);
+
+    const members = elements(child);
+    requireVisual(members.length <= 3);
+    const methods = members.map((member) => {
+      requireVisual(member.name === 've-method' && member.closeRaw);
+      onlyAttributes(member, []);
+      return textOf(member.children, 44);
+    });
+    types.set(attrs.id, {
+      name: label(attrs.name, 24),
+      isInterface,
+      parent: attrs.implements ?? attrs.extends,
+      implements: attrs.implements !== undefined,
+      methods,
+    });
+  }
+
+  requireVisual(types.size >= 1 && types.size <= 5);
+  for (const type of types.values()) {
+    if (type.parent !== undefined) {
+      requireVisual(types.get(type.parent)?.isInterface === type.implements);
+    }
+  }
+
+  for (const id of types.keys()) {
+    const seen = new Set([id]);
+    for (let parent = types.get(id).parent; parent !== undefined; parent = types.get(parent).parent) {
+      requireVisual(!seen.has(parent));
+      seen.add(parent);
+    }
+  }
+
+  return { types };
+}
+
 export function parseVisual(source) {
   requireVisual(typeof source === 'string' && source.length <= 4_096);
   const doc = parseHtml(source);
   const [figure, extra] = elements(doc);
   requireVisual(!extra && !doc.strays.length && figure);
   const { name, attrs } = figure;
-  const title = label(attrs.label, 100);
+  const title = label(attrs.label);
+
+  if (name === 've-sequence' || name === 've-classes') {
+    requireVisual(figure.closeRaw);
+    onlyAttributes(figure, ['label']);
+    const data = name === 've-sequence' ? sequenceData(figure) : classData(figure);
+    return { title, kind: name, data };
+  }
+
   let options = '';
   let content = '';
 
