@@ -1,6 +1,18 @@
 # Rich Explainer
 
-Inline diagrams for Pi. Turn compact Visual Explainer markup into images inside the terminal conversation while keeping prose, code, and tables as native Markdown. No Mermaid or separate viewer.
+Inline diagrams for Pi. Turn compact visual markup into images inside the terminal conversation while keeping prose, code, and tables as native Markdown. No Mermaid or separate viewer.
+
+## Examples
+
+Pi drew these inline while answering ordinary onboarding questions. Neither question asked for a diagram.
+
+**Sequence: who calls whom when the browser requests a profile?** Solid arrows are calls; dashed arrows are replies.
+
+![Sequence showing the browser calling the API, the API calling Redis, and the replies returning in reverse order](docs/images/sequence.png)
+
+**Classes: what changes when we swap one payment gateway for another?** The dashed connectors represent implementation; the solid connector represents inheritance.
+
+![CardGateway and BankGateway implement Gateway; RetryGateway extends CardGateway](docs/images/classes.png)
 
 ## Try it locally
 
@@ -24,7 +36,9 @@ pi -e git:github.com/dosorio55/pi-rich-explainer@v0.1.0       # one session
 pi install git:github.com/dosorio55/pi-rich-explainer@v0.1.0  # persistent
 ```
 
-The first release (`0.1.0`) accepts basic static `<ve-flow>` diagrams. The current checkout adds the kit’s static flow options (three columns, regions, subtitles, database nodes and styles) plus `<ve-bars>`, `<ve-waffle>` and `<ve-stack>`. Nothing is rendered from arbitrary HTML, SVG or Mermaid. See [the handoff](docs/HANDOFF.md) for release status and remaining checks.
+The first release (`0.1.0`) accepts basic static `<ve-flow>` diagrams. The current checkout also supports the kit’s static flow options (three columns, regions, subtitles, database nodes and styles), `<ve-bars>`, `<ve-waffle>`, and `<ve-stack>`.
+
+Rich Explainer draws `<ve-sequence>` and `<ve-classes>` itself, using the same kit styles and PNG capture. Sequences support ordered calls and dashed returns; classes support methods and one `implements` or `extends` relationship per class. See [the tag guide](visual-guidance.txt) for examples. Arbitrary HTML, SVG, Mermaid, and advanced UML constructs aren’t accepted. See [the handoff](docs/HANDOFF.md) for release status and remaining checks.
 
 ## Credits and third-party licenses
 

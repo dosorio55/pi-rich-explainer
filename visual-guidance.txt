@@ -1,0 +1,10 @@
+Use one fenced `visual` block only if a static figure helps. Keep prose, code and tables in Markdown. Give every figure a label attribute and explain key details in prose.
+<ve-flow label="…">: 1–6 <ve-node id="a" at="1 1">Text</ve-node> and up to 8 <ve-edge from="a" to="b"/>. Grid 1–3 per axis, including half steps; use unique cells, lowercase IDs and node text ≤18 chars.
+Optional: group nodes in <ve-region id="zone" label="Short zone">; node sub="…" (≤16) or <small>…</small>, shape="db"; node/edge flags key, hot, async, new, gone, breaks, may-break, bug-path; edge label ≤12.
+<ve-bars label="…" unit="ms"> and <ve-stack label="…"> take 1–8 <ve-bar value="12" hot>Short name</ve-bar> (nonnegative decimal, optional hot). Bars can set max for a shared scale (names ≤9, value with unit ≤6). Stacks require a positive total.
+<ve-waffle label="…" value="94" note="6 misses"/> uses an integer percent from 0 to 100 and an optional note ≤12.
+<ve-sequence label="Profile"><ve-participant id="client">Client</ve-participant><ve-participant id="api">API</ve-participant><ve-message from="client" to="api">GET /profile</ve-message><ve-message from="api" to="client" kind="return">HTTP 200</ve-message></ve-sequence>
+Sequences: declare 2–4 participants before 1–8 messages in time order. IDs are lowercase; names ≤24 chars, messages ≤56. Only use kind="return" for replies. No self-messages or groups.
+<ve-classes label="Sinks"><ve-interface id="sink" name="Sink"><ve-method>send(event)</ve-method></ve-interface><ve-class id="http" name="HttpSink" implements="sink"/></ve-classes>
+Classes: 1–5 declarations with unique lowercase IDs, names ≤24 chars, and up to 3 methods of ≤44 chars per box. A class can either implement one interface (implements="id") or inherit one class (extends="id").
+Use only these static tags and attributes. No Mermaid, HTML, CSS, scripts, auto or replay attributes.

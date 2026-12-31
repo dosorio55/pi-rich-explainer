@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { renderPage } from 'visual-explainer/plugins/visual-explainer/kit/render.mjs';
+import { drawClasses, drawSequence } from './draw-uml.mjs';
 import { parseVisual } from './visual-source.mjs';
 import { renderVisual } from './render-demo.mjs';
 
@@ -19,6 +20,23 @@ const native = {
   've-bars': '<ve-bars label="Latency" unit="ms" max="10"><ve-bar value="1.5" hot>Hit</ve-bar><ve-bar value="9">Miss</ve-bar></ve-bars>',
   've-waffle': '<ve-waffle label="Cache hits" value="94" note="6 misses"/>',
   've-stack': '<ve-stack label="Reads" unit="k"><ve-bar value="94">Redis</ve-bar><ve-bar value="6" hot>Postgres</ve-bar></ve-stack>',
+};
+
+const uml = {
+  've-sequence': `<ve-sequence label="Read the profile">
+    <ve-participant id="client">Client</ve-participant>
+    <ve-participant id="api">API</ve-participant>
+    <ve-participant id="redis">Redis</ve-participant>
+    <ve-message from="client" to="api">GET /profile</ve-message>
+    <ve-message from="api" to="redis">Read key</ve-message>
+    <ve-message from="api" to="client" kind="return">HTTP 200</ve-message>
+  </ve-sequence>`,
+  've-classes': `<ve-classes label="Sink implementations">
+    <ve-interface id="sink" name="Sink"><ve-method>send(event)</ve-method></ve-interface>
+    <ve-class id="http" name="HttpSink" implements="sink"/>
+    <ve-class id="redis" name="RedisSink" implements="sink"/>
+    <ve-class id="retry" name="RetryingSink" extends="http"/>
+  </ve-classes>`,
 };
 
 test('rejects executable markup, unknown attributes, and invalid geometry or relationships', () => {
@@ -44,6 +62,13 @@ test('rebuilds encoded text as literal text, never as markup', () => {
   const flow = parseVisual(source.replace('>Redis<', '>&lt;test&gt;<'));
   assert.match(flow.html, />&lt;test&gt;<\/ve-node>/);
   assert.doesNotMatch(flow.html, /<test>/);
+});
+
+test('accepts a descriptive figure label longer than 100 characters', () => {
+  const title = 'Rich Explainer owns the inline pipeline. Visual Explainer draws the existing figures. Drawing sequences and classes is proposed.';
+  const flow = parseVisual(source.replace(/(<ve-flow label=")[^"]+/, '$1' + title));
+
+  assert.equal(flow.title, title);
 });
 
 test('rejects invalid charts, unsupported formats and mixed figures before Chrome', () => {
@@ -78,8 +103,51 @@ test('keeps region, database, subtitles and static flow styles in the compiled k
   assert.match(html, /class="ve-e is-hot"/);
 });
 
-test('captures all four native figure types as cropped PNGs', async (t) => {
-  for (const [kind, markup] of Object.entries(native)) {
+test('rejects unsafe and unsupported UML markup or references before Chrome', () => {
+  const sequence = uml['ve-sequence'];
+  const classes = uml['ve-classes'];
+  const invalid = [
+    sequence.replace('to="api"', 'to="missing"'),
+    sequence.replace('to="api"', 'to="client"'),
+    sequence.replace('kind="return"', 'kind="async"'),
+    sequence.replace('>HTTP 200<', '><img src="file:///private.txt"/><'),
+    classes.replace('implements="sink"', 'implements="retry"'),
+    classes.replace('implements="sink"', 'extends="sink"'),
+    classes.replace('implements="sink"', 'extends="retry"'),
+    classes.replace('name="Sink"', 'name="Sink" style="color:red"'),
+    classes.replace('id="retry"', 'id="redis"'),
+  ];
+
+  for (const candidate of invalid) {
+    assert.throws(() => parseVisual(candidate), /malformed visual/);
+  }
+});
+
+test('draws sequence messages in order, with the return arrow reversed and dashed', () => {
+  const markup = uml['ve-sequence'].replace('Read key', 'Read &lt;key&gt;');
+  const svg = drawSequence(parseVisual(markup));
+  const arrows = [...svg.matchAll(/<path class="(uml-line(?: uml-dashed)?)" d="M(\d+) (\d+)H(\d+)" marker-end="url\(#rich-(call|reply)\)"\/>/g)];
+  const [call, lookup, reply] = arrows;
+
+  assert.equal(arrows.length, 3);
+  assert.ok(+call[3] < +lookup[3] && +lookup[3] < +reply[3]);
+  assert.deepEqual([reply[2], reply[4]], [call[4], call[2]]);
+  assert.equal(reply[1], 'uml-line uml-dashed');
+  assert.equal(reply[5], 'reply');
+  assert.match(svg, />Read &lt;key&gt;<\/text>/);
+});
+
+test('draws class implementations and inheritance with distinct connectors', () => {
+  const svg = drawClasses(parseVisual(uml['ve-classes']));
+
+  assert.match(svg, />«interface»<\/text>/);
+  assert.match(svg, />send\(event\)<\/text>/);
+  assert.match(svg, /class="uml-line uml-dashed" d="M[\d.]+ \d+V\d+" marker-end="url\(#rich-inherits\)"/);
+  assert.match(svg, /class="uml-line" d="M[\d.]+ \d+V\d+" marker-end="url\(#rich-inherits\)"/);
+});
+
+test('captures all six figure types as cropped PNGs', async (t) => {
+  for (const [kind, markup] of Object.entries({ ...native, ...uml })) {
     await t.test(kind, async () => {
       const visual = parseVisual(markup);
       assert.equal(visual.kind, kind);
