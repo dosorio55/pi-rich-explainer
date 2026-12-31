@@ -1,5 +1,5 @@
 import puppeteer from 'puppeteer-core';
-import { renderPage } from '../visual-explainer/plugins/visual-explainer/kit/render.mjs';
+import { renderPage } from 'visual-explainer/plugins/visual-explainer/kit/render.mjs';
 
 function documentFor({ html }) {
   return `<!doctype html>

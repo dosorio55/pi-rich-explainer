@@ -47,4 +47,4 @@ const entries = [
 writeFileSync(process.argv[2], entries.map((entry) => JSON.stringify(entry)).join('\n') + '\n');
 JS
 
-pi --no-extensions --no-skills --no-prompt-templates --extension "$here/index.ts" --session "$session"
+pi --no-extensions --no-skills --no-prompt-templates --extension "$here" --session "$session"
