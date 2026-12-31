@@ -1,4 +1,4 @@
-import { decode, esc, parseHtml } from '../visual-explainer/plugins/visual-explainer/kit/html.mjs';
+import { decode, esc, parseHtml } from 'visual-explainer/plugins/visual-explainer/kit/html.mjs';
 
 const idPattern = /^[a-z][a-z0-9_-]{0,23}$/;
 const controls = /[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/;
