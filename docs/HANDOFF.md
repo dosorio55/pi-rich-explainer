@@ -4,10 +4,10 @@
 
 Una extensión independiente de Pi para mostrar figuras estáticas entre dos párrafos, dentro del mismo chat de la terminal. **Pi escribe datos y etiquetas compactas; el código local construye la figura.** El flujo es `bloque visual → validar → Visual Explainer → HTML/SVG → PNG → Pi`. Texto, tablas y bloques de código quedan en Markdown y no arrancan Chrome. No depender de Orbit Rich Content, de `artifact` ni de instalar Visual Explainer como plugin de Pi. Sin Mermaid, scripts generados por el modelo, replays, animaciones ni controles interactivos en esta etapa.
 
-## Qué funciona hoy
+## Qué funciona en `0.1.0`
 
 - Un flujo estático por bloque de texto del asistente: se toma el primer fence `visual` abierto y cerrado a nivel superior. Entrada: `<ve-flow label="…">`, `<ve-node id="…" at="…">` y `<ve-edge from="…" to="…"/>`. Se permiten `key` en el nodo y `label` en la flecha. Límites actuales: 2–6 nodos, 1–8 flechas, cuadrícula de 2 × 3 y hasta 4.096 unidades UTF-16 de fuente.
-- `index.ts` añade una guía corta al prompt **solo** cuando el renderizador inline y el soporte de imágenes están disponibles. Reconoce bloques cerrados durante el streaming, encola el trabajo y repinta al completarlo. `flow-source.mjs` reconstruye HTML desde una lista permitida; `render-demo.mjs` compila con el kit, sin ejecutar modelos del kit, y captura solo la figura con Chrome sin red ni JavaScript de página. Si falla o no hay imágenes, queda texto.
+- `index.ts` añade una guía corta al prompt **solo** cuando el renderizador inline y el soporte de imágenes están disponibles. Reconoce bloques cerrados durante el streaming, encola el trabajo y repinta al completarlo. El validador (`flow-source.mjs` en `0.1.0`; `visual-source.mjs` en el checkout actual) reconstruye HTML desde una lista permitida; `render-demo.mjs` compila con el kit, sin ejecutar modelos del kit, y captura solo la figura con Chrome sin red ni JavaScript de página. Si falla o no hay imágenes, queda texto.
 - Lo vimos funcionar en Herdr con un flujo que escribió el modelo a partir de una pregunta real. También se comprobó la respuesta de texto alternativo. Mediciones locales orientativas: 0,58–0,74 s del render en frío en el prototipo fijo, y 0,86 s desde el marcador al PNG en una ejecución con el modelo. Un A/B en `gpt-6-luna` midió **+175 tokens de entrada** por la guía (1.722 → 1.897); no incluye los tokens de las etiquetas que genera el modelo. PNG, CSS y SVG compilado no entran al contexto del modelo. No asumir el mismo costo en otros modelos o máquinas.
 - Pendiente de robustez: scroll, resize, panel angosto y sesiones restauradas en el uso diario. El enganche inline toca `Markdown.renderToken`, interno de Pi: no cargarlo a la vez con otro plugin que parchee el mismo renderizado. También vimos que algunos trazados diagonales de `<ve-flow>` superponen flechas y etiquetas; si una ruta parece salir del nodo equivocado, corregir el layout antes de aceptar el dibujo.
 
@@ -17,20 +17,20 @@ El primer commit del [repositorio](https://github.com/dosorio55/pi-rich-explaine
 
 Para probar el candidato desde la raíz: `npm ci --legacy-peer-deps`, `npm test` y `pi -e "$PWD"` (pasar la carpeta para validar la detección del manifiesto). `bash demo.sh` carga una respuesta de ejemplo sin llamar al modelo. Chrome se busca en `/usr/bin/google-chrome` o en `RICH_EXPLAINER_CHROME`. Usar un perfil fresco sin Orbit Rich Content activo.
 
-Verificado en una copia limpia sin carpetas hermanas: las seis pruebas pasaron, Pi registró el paquete local en un perfil temporal y la demo mostró el flujo junto a una tabla nativa. Con imágenes desactivadas apareció el texto alternativo. Falta probar la instalación desde GitHub cuando se publique el tag.
+Verificado en una copia limpia sin carpetas hermanas: las seis pruebas pasaron, Pi registró el paquete local en un perfil temporal y la demo mostró el flujo junto a una tabla nativa. Con imágenes desactivadas apareció el texto alternativo. También verificamos la instalación desde GitHub fijada al commit `27dbac9f530c9c5fa1d9c47f58cbf9235846ffaf`. La instalación por tag se valida aparte cuando se publique.
 
 Para distribuirlo, publicar un tag que contenga esos cambios. Por ejemplo, **si se crea** `v0.1.0`: `pi -e git:github.com/dosorio55/pi-rich-explainer@v0.1.0` para una sesión y `pi install git:github.com/dosorio55/pi-rich-explainer@v0.1.0` para dejarlo instalado. No hace falta publicar en el registro npm. Ver el [README](../README.md).
 
 ## Paso 1 — completar el soporte nativo estático del kit
 
-Este es el próximo cambio funcional. Incorporar en la misma ruta inline lo que Visual Explainer **ya compila a partir de etiquetas**, sin inventar una sintaxis nueva:
+Implementado en el checkout actual, no en `0.1.0`. La misma ruta inline admite lo que el kit **ya compila a partir de etiquetas estáticas**, sin inventar sintaxis nueva:
 
 | Familia | Qué habilitar |
 | --- | --- |
-| Flujos y arquitectura | `<ve-region>` para zonas como «Red privada»; subtítulos, nodos con forma de base de datos, estilos de flecha y marcas estáticas como `hot`, `async`, `new` y `gone`. Permitir más de dos columnas con límites de tamaño y pruebas de legibilidad. |
+| Flujos y arquitectura | `<ve-region>` para zonas como «Red privada»; subtítulos, nodos con forma de base de datos, estilos de flecha y marcas estáticas como `hot`, `async`, `new` y `gone`. Cuadrícula de hasta tres columnas y tres filas, con medios pasos. |
 | Comparaciones numéricas | `<ve-bars>` + `<ve-bar>` para barras; `<ve-waffle>` para proporciones sobre 100; `<ve-stack>` + `<ve-bar>` para repartir un total. |
 
-Ajustar validación, captura y guía del modelo a los tipos nuevos. Hoy la captura busca específicamente una figura con `svg.ve-flow`: los gráficos necesitan su propio contenedor de captura, no otro navegador ni otro transporte. Mantener la lista permitida y los límites. Verificar una figura real de cada tipo en Herdr, a ancho normal y angosto. Confirmar que tablas y texto no lanzan Chrome. Ayuda breve en la extensión para la sintaxis; si se actualiza una skill, que explique **cuándo** dibujar, sin duplicar la gramática. **Mergear esta fase antes de ampliar a figuras no nativas.**
+`visual-source.mjs` valida y reconstruye una sola figura. `render-demo.mjs` captura el marco de cualquiera de los cuatro tipos con el mismo Chrome sin red ni JavaScript de página. Las pruebas cubren los cuatro PNG, los estilos estáticos y el rechazo de formatos e inputs no admitidos. Falta revisar la legibilidad en Herdr a ancho normal y angosto; si se actualiza una skill, que explique **cuándo** dibujar, sin duplicar la gramática. **Mergear esta fase antes de ampliar a figuras no nativas.**
 
 ## Paso 2 — añadir figuras sin etiqueta nativa
 

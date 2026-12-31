@@ -24,7 +24,7 @@ pi -e git:github.com/dosorio55/pi-rich-explainer@v0.1.0       # one session
 pi install git:github.com/dosorio55/pi-rich-explainer@v0.1.0  # persistent
 ```
 
-The first release accepts static `<ve-flow>` diagrams. See [the handoff](docs/HANDOFF.md) for what works now and the build order for the next formats.
+The first release (`0.1.0`) accepts basic static `<ve-flow>` diagrams. The current checkout adds the kit’s static flow options (three columns, regions, subtitles, database nodes and styles) plus `<ve-bars>`, `<ve-waffle>` and `<ve-stack>`. Nothing is rendered from arbitrary HTML, SVG or Mermaid. See [the handoff](docs/HANDOFF.md) for release status and remaining checks.
 
 ## Credits and third-party licenses
 

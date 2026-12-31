@@ -1,0 +1,175 @@
+import { decode, esc, parseHtml } from 'visual-explainer/plugins/visual-explainer/kit/html.mjs';
+
+const idPattern = /^[a-z][a-z0-9_-]{0,23}$/;
+const controls = /[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/;
+const flowFlags = ['key', 'hot', 'async', 'new', 'gone', 'breaks', 'may-break', 'bug-path'];
+
+function requireVisual(condition) {
+  if (!condition) {
+    throw new Error('Unsupported or malformed visual.');
+  }
+}
+
+function elements(parent) {
+  requireVisual(parent.children.every((child) => child.name || !child.text.trim()));
+  return parent.children.filter((child) => child.name);
+}
+
+function onlyAttributes(element, allowed) {
+  requireVisual(Object.keys(element.attrs).every((key) => allowed.includes(key)));
+}
+
+function label(value, maxLength) {
+  const text = value?.trim();
+  requireVisual(text && text.length <= maxLength && !controls.test(text));
+  return text;
+}
+
+function textOf(parts, maxLength) {
+  requireVisual(parts.every((part) => !part.name && !part.comment));
+  return label(decode(parts.map((part) => part.text).join('')), maxLength);
+}
+
+function attr(name, value) {
+  return ` ${name}="${esc(value)}"`;
+}
+
+function optionalLabel(attrs, name, maxLength) {
+  return Object.hasOwn(attrs, name) ? attr(name, label(attrs[name], maxLength)) : '';
+}
+
+function flags(attrs, names) {
+  return names.filter((name) => Object.hasOwn(attrs, name)).map((name) => {
+    requireVisual(attrs[name] === '');
+    return ` ${name}`;
+  }).join('');
+}
+
+function flowMarkup(flow) {
+  onlyAttributes(flow, ['label']);
+  const ids = new Set();
+  const nodes = new Set();
+  const positions = new Set();
+  const edges = [];
+
+  function registerId(id) {
+    requireVisual(idPattern.test(id ?? '') && !ids.has(id));
+    ids.add(id);
+  }
+
+  function nodeMarkup(node) {
+    const { attrs } = node;
+    requireVisual(node.name === 've-node' && node.closeRaw);
+    onlyAttributes(node, ['id', 'at', 'sub', 'shape', ...flowFlags]);
+    registerId(attrs.id);
+    requireVisual(/^(?:[12](?:\.5)?|3) (?:[12](?:\.5)?|3)$/.test(attrs.at ?? '') && !positions.has(attrs.at));
+    requireVisual(attrs.shape === undefined || attrs.shape === 'db');
+
+    const parts = node.children.filter((part) => part.name === 'small');
+    const [small] = parts;
+    requireVisual(parts.length <= 1 && (!small || (small.closeRaw && attrs.sub === undefined)));
+
+    const title = textOf(node.children.filter((part) => part.name !== 'small'), 18);
+    const sub = optionalLabel(attrs, 'sub', 16);
+    const shape = attrs.shape ? ' shape="db"' : '';
+    let subtitle = '';
+    if (small) {
+      onlyAttributes(small, []);
+      subtitle = `<small>${esc(textOf(small.children, 16))}</small>`;
+    }
+
+    nodes.add(attrs.id);
+    positions.add(attrs.at);
+    return `<ve-node id="${attrs.id}" at="${attrs.at}"${shape}${sub}${flags(attrs, flowFlags)}>${esc(title)}${subtitle}</ve-node>`;
+  }
+
+  const markup = elements(flow).map((child) => {
+    const { attrs } = child;
+    if (child.name === 've-node') {
+      return nodeMarkup(child);
+    }
+
+    if (child.name === 've-region') {
+      requireVisual(child.closeRaw);
+      onlyAttributes(child, ['id', 'label']);
+      registerId(attrs.id);
+      const members = elements(child);
+      requireVisual(members.length);
+      return `<ve-region id="${attrs.id}"${optionalLabel(attrs, 'label', 14)}>${members.map(nodeMarkup).join('\n')}</ve-region>`;
+    }
+
+    requireVisual(child.name === 've-edge' && (child.selfClose || child.closeRaw) && !elements(child).length);
+    onlyAttributes(child, ['from', 'to', 'label', ...flowFlags]);
+    requireVisual(idPattern.test(attrs.from ?? '') && idPattern.test(attrs.to ?? '') && attrs.from !== attrs.to);
+    edges.push([attrs.from, attrs.to]);
+    return `<ve-edge from="${attrs.from}" to="${attrs.to}"${optionalLabel(attrs, 'label', 12)}${flags(attrs, flowFlags)}/>`;
+  });
+
+  requireVisual(nodes.size >= 1 && nodes.size <= 6 && edges.length <= 8);
+  requireVisual(edges.every(([from, to]) => nodes.has(from) && nodes.has(to)));
+  return markup.join('\n');
+}
+
+function decimal(value) {
+  requireVisual(/^\d{1,8}(?:\.\d{1,4})?$/.test(value ?? ''));
+  return Number(value);
+}
+
+function chartMarkup(chart) {
+  const { attrs, name } = chart;
+  const bars = name === 've-bars';
+  onlyAttributes(chart, bars ? ['label', 'unit', 'max'] : ['label', 'unit']);
+  const unit = optionalLabel(attrs, 'unit', 5);
+  const sharedScale = attrs.max !== undefined;
+  const max = sharedScale ? decimal(attrs.max) : Infinity;
+  requireVisual(max > 0);
+
+  const rows = elements(chart);
+  requireVisual(rows.length >= 1 && rows.length <= 8);
+  let total = 0;
+  const markup = rows.map((row) => {
+    requireVisual(row.name === 've-bar' && row.closeRaw);
+    onlyAttributes(row, ['value', 'hot']);
+    const raw = row.attrs.value;
+    const value = decimal(raw);
+    const title = textOf(row.children, sharedScale ? 9 : 18);
+    const unitLength = attrs.unit?.trim().length ?? 0;
+    requireVisual(value <= max && (!sharedScale || raw.length + unitLength + Number(unitLength > 1) <= 6));
+    total += value;
+    return `<ve-bar value="${raw}"${flags(row.attrs, ['hot'])}>${esc(title)}</ve-bar>`;
+  });
+
+  requireVisual(bars || total > 0);
+  return { attrs: unit + (sharedScale ? attr('max', attrs.max) : ''), content: markup.join('\n') };
+}
+
+export function parseVisual(source) {
+  requireVisual(typeof source === 'string' && source.length <= 4_096);
+  const doc = parseHtml(source);
+  const [figure, extra] = elements(doc);
+  requireVisual(!extra && !doc.strays.length && figure);
+  const { name, attrs } = figure;
+  const title = label(attrs.label, 100);
+  let options = '';
+  let content = '';
+
+  if (name === 've-waffle') {
+    onlyAttributes(figure, ['label', 'value', 'note']);
+    requireVisual((figure.closeRaw || figure.selfClose) && !elements(figure).length);
+    requireVisual(/^(?:100|[1-9]?[0-9])$/.test(attrs.value ?? ''));
+    options = attr('value', attrs.value) + optionalLabel(attrs, 'note', 12);
+  } else {
+    requireVisual(figure.closeRaw);
+    if (name === 've-flow') {
+      content = flowMarkup(figure);
+    } else {
+      requireVisual(name === 've-bars' || name === 've-stack');
+      const chart = chartMarkup(figure);
+      options = chart.attrs;
+      content = chart.content;
+    }
+  }
+
+  // Rebuild from the allowlist; never feed the original fragment to the kit or Chrome.
+  return { title, kind: name, html: `<${name}${attr('label', title)}${options}>${content}</${name}>` };
+}
