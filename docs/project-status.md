@@ -30,7 +30,7 @@ Implementado en el checkout actual, no en `0.1.0`. La misma ruta inline admite l
 | Flujos y arquitectura | `<ve-region>` para zonas como «Red privada»; subtítulos, nodos con forma de base de datos, estilos de flecha y marcas estáticas como `hot`, `async`, `new` y `gone`. Cuadrícula de hasta tres columnas y tres filas, con medios pasos. |
 | Comparaciones numéricas | `<ve-bars>` + `<ve-bar>` para barras; `<ve-waffle>` para proporciones sobre 100; `<ve-stack>` + `<ve-bar>` para repartir un total. |
 
-`visual-source.mjs` valida y reconstruye una sola figura. `render-demo.mjs` captura el marco de cualquiera de los cuatro tipos con el mismo Chrome sin red ni JavaScript de página. Las pruebas cubren los cuatro PNG, los estilos estáticos y el rechazo de formatos e inputs no admitidos. Falta revisar la legibilidad en Herdr a ancho normal y angosto; si se actualiza una skill, que explique **cuándo** dibujar, sin duplicar la gramática. **Mergear esta fase antes de ampliar a figuras no nativas.**
+`visual-source.mjs` valida y reconstruye una sola figura. `render-demo.mjs` captura el marco de cualquiera de los cuatro tipos con el mismo Chrome sin red ni JavaScript de página. Las pruebas cubren los cuatro PNG, los estilos estáticos y el rechazo de formatos e inputs no admitidos. Los cuatro formatos se vieron en Herdr a ancho normal. En un panel de 29 columnas, las etiquetas de las barras apiladas quedaron demasiado pequeñas.
 
 ## Paso 2 — añadir figuras sin etiqueta nativa
 
@@ -38,4 +38,13 @@ Después del merge del paso 1: **secuencias con líneas de vida, carriles de res
 
 En el checkout actual, `<ve-sequence>` admite participantes, llamadas en orden y respuestas punteadas; `<ve-classes>` admite clases, interfaces, métodos y una relación `implements` o `extends` por clase. `visual-source.mjs` los convierte en datos validados; `draw-uml.mjs` genera el SVG. Los formatos del paso 1 siguen pasando como etiquetas al kit. Ambos caminos reúnen los estilos del kit y la captura HTML/SVG → PNG → Pi. Las pruebas verifican los seis tipos de PNG, la dirección de las respuestas y la diferencia entre implementación y herencia.
 
-Quedan fuera las secuencias con ramas, bucles y paralelismo, el UML de clases avanzado y las demás familias de arriba. Falta revisar los nuevos formatos en Herdr con un panel angosto. No aceptar SVG/HTML arbitrario, scripts ni recursos externos.
+Las secuencias y las clases se probaron en Herdr a ancho normal. `RetryingHttpSink` se partió antes de la última letra; conviene respetar los límites de palabras en nombres compuestos antes de cambiar el tamaño de las cajas. Falta revisar ambos formatos en un panel angosto.
+
+Quedan fuera las secuencias con ramas, bucles y paralelismo, el UML de clases avanzado y las demás familias de arriba. No aceptar SVG/HTML arbitrario, scripts ni recursos externos.
+
+See [figure error messages](figure-error-messages.md) for how validation and rendering failures are reported.
+
+## Future ideas
+
+- [Custom visual themes](custom-visual-themes.md)
+- [Optional flow style guidance](flow-style-guidance.md)

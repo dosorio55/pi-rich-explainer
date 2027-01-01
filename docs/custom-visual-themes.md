@@ -1,0 +1,5 @@
+# Future idea: custom visual themes
+
+Keep Visual Explainer’s layout and SVG generation for flows and charts, and keep the existing PNG capture for all figures. Give Rich Explainer its own look by overriding kit CSS in [`render-demo.mjs`](../render-demo.mjs), after the `data-ve-kit` stylesheet. Start with one shared palette and frame treatment for all six formats: `--bg` and `--surface` for backgrounds, `--accent` for highlights, `--stage` to change or remove the grid, and `--r-2` for frame corners. Use targeted CSS for boxes and connectors that need a different treatment. The locally drawn sequence and class diagrams can use the same palette.
+
+Colors, borders, and a flatter card shape are styling changes. New content inside a card, such as badges, icons, or separate sections, may need changes to the code that draws that particular shape, not a rewrite of the kit. Before adding theme options, check the single theme across all six formats in Herdr at normal and narrow widths, especially label contrast and arrow visibility. Keep styling local to the plugin; don’t accept arbitrary CSS or HTML from the model.

@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { getCapabilities, Image, Markdown, type TUI } from '@earendil-works/pi-tui';
 import { markVisual } from './demo-markdown.mjs';
-import { parseVisual } from './visual-source.mjs';
+import { parseVisual, VisualValidationError } from './visual-source.mjs';
 
 type MarkdownToken = { type: string; lang?: string; text?: string };
 type RenderToken = (this: Markdown, token: MarkdownToken, width: number, ...rest: unknown[]) => string[];
-type Figure = { source: string; visual?: ReturnType<typeof parseVisual>; started?: boolean; image?: Image; failed?: boolean };
+type Figure = { source: string; visual?: ReturnType<typeof parseVisual>; validationError?: string; started?: boolean; image?: Image; failed?: boolean };
 type Session = { abort: AbortController; queue: Promise<void>; pending: number };
 
 const guidance = readFileSync(new URL('./visual-guidance.txt', import.meta.url), 'utf8').trimEnd();
@@ -35,15 +35,17 @@ export default function richExplainer(pi: ExtensionAPI) {
       figure = { source };
       try {
         figure.visual = parseVisual(source);
-      } catch {
-        figure.failed = true;
+      } catch (error) {
+        if (error instanceof VisualValidationError) {
+          figure.validationError = error.message;
+        }
       }
       figures.set(this, figure);
     }
 
     const { visual } = figure;
     if (!visual) {
-      return ['Figure unavailable: invalid visual block.'];
+      return [`Figure unavailable: ${figure.validationError ?? 'Invalid visual block.'}`];
     }
 
     const active = session;
@@ -82,7 +84,7 @@ export default function richExplainer(pi: ExtensionAPI) {
     }
 
     if (figure.failed) {
-      return [`Could not render the figure: ${visual.title}.`];
+      return ['Could not render the figure.'];
     }
 
     return figure.image?.render(width) ?? ['Rendering figure…'];
