@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { renderPage } from 'visual-explainer/plugins/visual-explainer/kit/render.mjs';
 import { drawClasses, drawSequence } from './draw-uml.mjs';
-import { parseVisual } from './visual-source.mjs';
+import { parseVisual, VisualValidationError } from './visual-source.mjs';
 import { renderVisual } from './render-demo.mjs';
 
 const source = readFileSync(new URL('./demo-flow.html', import.meta.url), 'utf8');
@@ -54,7 +54,7 @@ test('rejects executable markup, unknown attributes, and invalid geometry or rel
   ];
 
   for (const candidate of invalid) {
-    assert.throws(() => parseVisual(candidate), /malformed visual/);
+    assert.throws(() => parseVisual(candidate), VisualValidationError);
   }
 });
 
@@ -87,7 +87,7 @@ test('rejects invalid charts, unsupported formats and mixed figures before Chrom
   ];
 
   for (const candidate of invalid) {
-    assert.throws(() => parseVisual(candidate), /malformed visual/);
+    assert.throws(() => parseVisual(candidate), VisualValidationError);
   }
 });
 
@@ -119,7 +119,21 @@ test('rejects unsafe and unsupported UML markup or references before Chrome', ()
   ];
 
   for (const candidate of invalid) {
-    assert.throws(() => parseVisual(candidate), /malformed visual/);
+    assert.throws(() => parseVisual(candidate), VisualValidationError);
+  }
+});
+
+test('reports actionable validation errors without echoing visual input', () => {
+  const sequence = uml['ve-sequence'];
+  const message = '<ve-message from="client" to="api">Repeat</ve-message>';
+  const invalid = [
+    [source.replace('to="adx"', 'to="private-component"'), 'A flow arrow references an unknown node.'],
+    [sequence.replace('</ve-sequence>', message.repeat(6) + '</ve-sequence>'), 'A sequence needs 1–8 messages.'],
+    [source.replace('<ve-flow ', '<ve-flow secret="private-value" '), 'Unsupported or malformed visual.'],
+  ];
+
+  for (const [candidate, expected] of invalid) {
+    assert.throws(() => parseVisual(candidate), { message: expected });
   }
 });
 

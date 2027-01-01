@@ -4,9 +4,11 @@ const idPattern = /^[a-z][a-z0-9_-]{0,23}$/;
 const controls = /[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/;
 const flowFlags = ['key', 'hot', 'async', 'new', 'gone', 'breaks', 'may-break', 'bug-path'];
 
-function requireVisual(condition) {
+export class VisualValidationError extends Error {}
+
+function requireVisual(condition, message = 'Unsupported or malformed visual.') {
   if (!condition) {
-    throw new Error('Unsupported or malformed visual.');
+    throw new VisualValidationError(message);
   }
 }
 
@@ -105,8 +107,8 @@ function flowMarkup(flow) {
     return `<ve-edge from="${attrs.from}" to="${attrs.to}"${optionalLabel(attrs, 'label', 12)}${flags(attrs, flowFlags)}/>`;
   });
 
-  requireVisual(nodes.size >= 1 && nodes.size <= 6 && edges.length <= 8);
-  requireVisual(edges.every(([from, to]) => nodes.has(from) && nodes.has(to)));
+  requireVisual(nodes.size >= 1 && nodes.size <= 6 && edges.length <= 8, 'A flow needs 1–6 nodes and at most 8 arrows.');
+  requireVisual(edges.every(([from, to]) => nodes.has(from) && nodes.has(to)), 'A flow arrow references an unknown node.');
   return markup.join('\n');
 }
 
@@ -125,7 +127,7 @@ function chartMarkup(chart) {
   requireVisual(max > 0);
 
   const rows = elements(chart);
-  requireVisual(rows.length >= 1 && rows.length <= 8);
+  requireVisual(rows.length >= 1 && rows.length <= 8, 'A bar or stacked chart needs 1–8 entries.');
   let total = 0;
   const markup = rows.map((row) => {
     requireVisual(row.name === 've-bar' && row.closeRaw);
@@ -161,12 +163,14 @@ function sequenceData(figure) {
     requireVisual(child.name === 've-message');
     onlyAttributes(child, ['from', 'to', 'kind']);
     const { from, to, kind } = attrs;
-    requireVisual(participants.has(from) && participants.has(to) && from !== to);
+    requireVisual(participants.has(from) && participants.has(to), 'A sequence message references an undeclared participant.');
+    requireVisual(from !== to, 'Sequence messages cannot go from a participant to itself.');
     requireVisual(kind === undefined || kind === 'return');
     messages.push({ from, to, reply: kind === 'return', text: textOf(child.children, 56) });
   }
 
-  requireVisual(participants.size >= 2 && participants.size <= 4 && messages.length >= 1 && messages.length <= 8);
+  requireVisual(participants.size >= 2 && participants.size <= 4, 'A sequence needs 2–4 participants.');
+  requireVisual(messages.length >= 1 && messages.length <= 8, 'A sequence needs 1–8 messages.');
   return { participants, messages };
 }
 
@@ -197,7 +201,7 @@ function classData(figure) {
     });
   }
 
-  requireVisual(types.size >= 1 && types.size <= 5);
+  requireVisual(types.size >= 1 && types.size <= 5, 'A class diagram needs 1–5 declarations.');
   for (const type of types.values()) {
     if (type.parent !== undefined) {
       requireVisual(types.get(type.parent)?.isInterface === type.implements);
@@ -216,7 +220,8 @@ function classData(figure) {
 }
 
 export function parseVisual(source) {
-  requireVisual(typeof source === 'string' && source.length <= 4_096);
+  requireVisual(typeof source === 'string');
+  requireVisual(source.length <= 4_096, 'The visual block exceeds the 4,096-unit source limit.');
   const doc = parseHtml(source);
   const [figure, extra] = elements(doc);
   requireVisual(!extra && !doc.strays.length && figure);
@@ -236,7 +241,7 @@ export function parseVisual(source) {
   if (name === 've-waffle') {
     onlyAttributes(figure, ['label', 'value', 'note']);
     requireVisual((figure.closeRaw || figure.selfClose) && !elements(figure).length);
-    requireVisual(/^(?:100|[1-9]?[0-9])$/.test(attrs.value ?? ''));
+    requireVisual(/^(?:100|[1-9]?[0-9])$/.test(attrs.value ?? ''), 'A waffle chart needs a whole percentage from 0 to 100.');
     options = attr('value', attrs.value) + optionalLabel(attrs, 'note', 12);
   } else {
     requireVisual(figure.closeRaw);
