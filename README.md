@@ -36,8 +36,8 @@ Run `bash demo.sh` for an offline example with a diagram between two paragraphs 
 Once the release tag exists, use a pinned Git source. For example, for `v0.1.0`:
 
 ```sh
-pi -e git:github.com/dosorio55/pi-rich-explainer@v0.1.0       # one session
-pi install git:github.com/dosorio55/pi-rich-explainer@v0.1.0  # persistent
+pi -e git:github.com/dosorio55/pi-rich-explainer       # one session
+pi install git:github.com/dosorio55/pi-rich-explainer  # persistent
 ```
 
 The first release (`0.1.0`) accepts basic static `<ve-flow>` diagrams. The current checkout also supports the kit’s static flow options (three columns, regions, subtitles, database nodes and styles), `<ve-bars>`, `<ve-waffle>`, and `<ve-stack>`.
